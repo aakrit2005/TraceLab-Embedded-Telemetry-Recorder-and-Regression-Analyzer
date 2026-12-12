@@ -8,7 +8,7 @@ pub mod record;
 pub mod samples;
 mod sim;
 pub use clock::{compare_raw, resolve, Raw};
-pub use parser::{compare_parsed, parse, Diagnostic, Parsed};
+pub use parser::{compare_parsed, parse, Diagnostic, Parsed, Parser};
 pub use sim::{chunk, simulate, Fault, Scenario, Sim};
 
 #[derive(Clone, Copy, Debug, PartialEq)]

@@ -1,7 +1,12 @@
 //! Numeric samples on the v1 host-time axis.
 use crate::record::{invalid, read_messages, Recording, Session};
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, io, ops::Range, path::Path};
+use std::{
+    collections::{BTreeMap, HashMap},
+    io,
+    ops::Range,
+    path::Path,
+};
 
 pub const MAX_BATCH_VALUES: usize = 4096;
 pub const MAX_BATCH_SPAN_US: u64 = 1_000_000;
@@ -17,6 +22,60 @@ pub struct Batch {
     pub interval_us: u32,
     pub values: Vec<f64>,
     pub missing: Vec<u32>,
+}
+
+/// A stream's first two increasing timestamps establish its grid. Keep the next
+/// index even when an explicit flush leaves no pending batch for that stream.
+#[derive(Default)]
+pub struct RegularBatcher {
+    streams: BTreeMap<u16, (u64, Option<Batch>)>,
+}
+
+impl RegularBatcher {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn push(&mut self, stream: u16, time_us: u64, value: f64) -> Option<Batch> {
+        let (next, pending) = self.streams.entry(stream).or_default();
+        let mut closed = None;
+        if let Some(b) = pending {
+            let on_grid = match time_us.checked_sub(b.start_us) {
+                Some(d @ 1..=MAX_BATCH_SPAN_US) => {
+                    if b.values.len() == 1 {
+                        b.interval_us = d as u32;
+                    }
+                    d == b.values.len() as u64 * u64::from(b.interval_us)
+                }
+                _ => false,
+            };
+            if !on_grid {
+                closed = pending.take();
+            }
+        }
+        let b = pending.get_or_insert_with(|| Batch {
+            stream,
+            first: *next,
+            start_us: time_us,
+            interval_us: 0,
+            values: Vec::new(),
+            missing: Vec::new(),
+        });
+        b.values.push(value);
+        *next += 1;
+        if b.values.len() == MAX_BATCH_VALUES {
+            return pending.take();
+        }
+        closed
+    }
+
+    /// Return pending batches in stream ID order.
+    pub fn flush(&mut self) -> Vec<Batch> {
+        self.streams
+            .values_mut()
+            .filter_map(|(_, b)| b.take())
+            .collect()
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -248,5 +307,85 @@ impl Digest {
 
     pub fn finish(&self) -> u64 {
         self.0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn regular_grid_and_off_grid_start() {
+        let mut b = RegularBatcher::new();
+        for t in [10, 15, 20] {
+            assert!(b.push(4, t, t as f64).is_none());
+        }
+        assert_eq!(
+            b.push(4, 26, 1.0),
+            Some(Batch {
+                stream: 4,
+                first: 0,
+                start_us: 10,
+                interval_us: 5,
+                values: vec![10.0, 15.0, 20.0],
+                missing: vec![],
+            })
+        );
+        assert!(b.push(4, 29, 2.0).is_none());
+        let out = b.flush();
+        assert_eq!(
+            (out[0].first, out[0].start_us, out[0].interval_us),
+            (3, 26, 3)
+        );
+        assert_eq!(out[0].values, [1.0, 2.0]);
+    }
+
+    #[test]
+    fn interleaved_streams_keep_indexes_across_flushes() {
+        let mut b = RegularBatcher::new();
+        for (s, t) in [(2, 100), (1, 5), (2, 107)] {
+            assert!(b.push(s, t, 0.0).is_none());
+        }
+        let out = b.flush();
+        assert_eq!(
+            out.iter()
+                .map(|x| (x.stream, x.first, x.interval_us))
+                .collect::<Vec<_>>(),
+            [(1, 0, 0), (2, 0, 7)]
+        );
+        assert!(b.flush().is_empty());
+        b.push(1, 10, 1.0);
+        b.push(2, 109, 2.0);
+        let out = b.flush();
+        assert_eq!((out[0].first, out[1].first), (1, 2));
+    }
+
+    #[test]
+    fn closes_at_value_and_span_limits() {
+        let mut b = RegularBatcher::new();
+        for i in 0..4095 {
+            assert!(b.push(0, i, 1.0).is_none());
+        }
+        assert_eq!(b.push(0, 4095, 1.0).unwrap().values.len(), 4096);
+        assert!(b.flush().is_empty());
+        for i in 0..626 {
+            assert!(b.push(0, i * 1600, 2.0).is_none());
+        }
+        let out = b.push(0, 1_001_600, 3.0).unwrap();
+        assert_eq!(
+            (out.first, out.values.len(), out.interval_us),
+            (4096, 626, 1600)
+        );
+        assert_eq!(b.flush()[0].first, 4722);
+    }
+
+    #[test]
+    fn equal_backwards_and_distant_ticks_split_singletons() {
+        let mut b = RegularBatcher::new();
+        b.push(1, 9, 1.0);
+        for t in [9, 0, u64::MAX, 1] {
+            assert_eq!(b.push(1, t, 1.0).unwrap().values.len(), 1);
+        }
+        assert_eq!(b.flush()[0].first, 4);
     }
 }

@@ -21,21 +21,6 @@ pub struct Parsed {
     pub dropped_diagnostics: u64,
 }
 
-impl Parsed {
-    fn record_diagnostic(&mut self, host_us: u64, reason: &'static str, bytes: &[u8]) {
-        if self.diagnostics.len() < DIAGNOSTIC_LIMIT {
-            self.diagnostics.push(Diagnostic {
-                host_us,
-                reason: reason.into(),
-                arrival: self.raws.len() + self.diagnostics.len(),
-                raw: bytes[..bytes.len().min(64)].to_vec(),
-            });
-        } else {
-            self.dropped_diagnostics += 1;
-        }
-    }
-}
-
 fn digits(field: &str) -> bool {
     !field.is_empty() && field.bytes().all(|b| b.is_ascii_digit())
 }
@@ -100,49 +85,96 @@ fn message(bytes: &[u8], host_us: u64) -> Result<Raw, &'static str> {
 /// Sequence, tick and ID are unsigned decimal u32 fields. Celsius must be finite
 /// and match `-?digits[.digits]`. A message takes the timestamp of the block containing
 /// its LF. Only the capture layer supplies Complete, without a sequence or tick.
-pub fn parse(blocks: &[(u64, &[u8])], end_host_us: u64) -> Parsed {
-    let mut parsed = Parsed::default();
-    let mut line = Vec::with_capacity(LINE_LIMIT + 1); // One possible CR.
-    let mut discarded = false;
-    for &(host_us, block) in blocks {
-        for piece in block.split_inclusive(|&b| b == b'\n') {
+#[derive(Default)]
+pub struct Parser {
+    line: Vec<u8>,
+    discarded: bool,
+    raw_count: usize,
+    diagnostics: Vec<Diagnostic>,
+    dropped: u64,
+}
+
+impl Parser {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    fn record_diagnostic(&mut self, host_us: u64, reason: &'static str) {
+        if self.diagnostics.len() < DIAGNOSTIC_LIMIT {
+            self.diagnostics.push(Diagnostic {
+                host_us,
+                reason: reason.into(),
+                arrival: self.raw_count + self.diagnostics.len(),
+                raw: self.line[..self.line.len().min(64)].to_vec(),
+            });
+        } else {
+            self.dropped += 1;
+        }
+    }
+
+    pub fn push(&mut self, host_us: u64, bytes: &[u8], sink: &mut impl FnMut(Raw)) {
+        for piece in bytes.split_inclusive(|&b| b == b'\n') {
             let complete = piece.strip_suffix(b"\n");
             let bytes = complete.unwrap_or(piece);
-            let take = bytes.len().min(LINE_LIMIT + 1 - line.len());
-            line.extend_from_slice(&bytes[..take]);
-            discarded |= take < bytes.len();
+            // Keep room for one possible CR, then discard through the next LF.
+            let take = bytes.len().min(LINE_LIMIT + 1 - self.line.len());
+            self.line.extend_from_slice(&bytes[..take]);
+            self.discarded |= take < bytes.len();
             if complete.is_none() {
                 continue;
             }
-            let data = line.strip_suffix(b"\r").unwrap_or(&line);
-            let result = if discarded || data.len() > LINE_LIMIT {
+            if self.line.last() == Some(&b'\r') {
+                self.line.pop();
+            }
+            let result = if self.discarded || self.line.len() > LINE_LIMIT {
                 Err("line too long")
             } else {
-                message(data, host_us)
+                message(&self.line, host_us)
             };
             match result {
-                Ok(raw) => parsed.raws.push(raw),
-                Err(reason) => parsed.record_diagnostic(host_us, reason, data),
+                Ok(raw) => {
+                    sink(raw);
+                    self.raw_count += 1;
+                }
+                Err(reason) => self.record_diagnostic(host_us, reason),
             }
-            line.clear();
-            discarded = false;
+            self.line.clear();
+            self.discarded = false;
         }
     }
-    if !line.is_empty() {
-        let reason = if line.len() > LINE_LIMIT {
-            "line too long"
-        } else {
-            "partial final line"
-        };
-        parsed.record_diagnostic(end_host_us, reason, &line);
+
+    pub fn finish(mut self, end_host_us: u64) -> (Vec<Diagnostic>, u64) {
+        if !self.line.is_empty() {
+            let reason = if self.line.len() > LINE_LIMIT {
+                "line too long"
+            } else {
+                "partial final line"
+            };
+            self.record_diagnostic(end_host_us, reason);
+        }
+        (self.diagnostics, self.dropped)
     }
-    parsed.raws.push(Raw {
+}
+
+/// Collect the device messages from a [Parser] and append the capture's end marker.
+pub fn parse(blocks: &[(u64, &[u8])], end_host_us: u64) -> Parsed {
+    let mut parser = Parser::new();
+    let mut raws = Vec::new();
+    for &(host_us, block) in blocks {
+        parser.push(host_us, block, &mut |raw| raws.push(raw));
+    }
+    let (diagnostics, dropped_diagnostics) = parser.finish(end_host_us);
+    raws.push(Raw {
         seq: None,
         tick_us: None,
         host_us: end_host_us,
         kind: Kind::CaptureStatus(Status::Complete),
     });
-    parsed
+    Parsed {
+        raws,
+        diagnostics,
+        dropped_diagnostics,
+    }
 }
 
 pub fn compare_parsed(baseline: &Parsed, candidate: &Parsed) -> Report {
@@ -162,6 +194,37 @@ mod tests {
     use proptest::prelude::*;
 
     const VALID: &[u8] = b"0,0,BOOT\n1,1000,READY\r\n2,2000,READING,1,-2.5\n3,3000,TIMEOUT,2\n";
+
+    #[test]
+    fn byte_at_a_time_matches_collected_input() {
+        let over = [vec![b'x'; LINE_LIMIT + 8], b"\n1,0,READY\n".to_vec()].concat();
+        for bytes in [
+            VALID,
+            b"bad\r\n0,0,BOOT\n\nunfinished",
+            &over,
+            &[b'\n'; 101],
+        ] {
+            let mut expected = parse(&[(10, bytes)], 20);
+            let mut parser = Parser::new();
+            let mut raws = Vec::new();
+            for byte in bytes {
+                parser.push(10, std::slice::from_ref(byte), &mut |r| raws.push(r));
+            }
+            let (diagnostics, dropped_diagnostics) = parser.finish(20);
+            assert_eq!(
+                expected.raws.pop().unwrap().kind,
+                CaptureStatus(Status::Complete)
+            );
+            assert_eq!(
+                Parsed {
+                    raws,
+                    diagnostics,
+                    dropped_diagnostics
+                },
+                expected
+            );
+        }
+    }
 
     #[test]
     fn line_completion_and_recovery() {

@@ -121,3 +121,10 @@ pub fn monitor(
     }
     Ok(points)
 }
+
+pub fn cpu_seconds(points: &[Point]) -> f64 {
+    points
+        .windows(2)
+        .map(|p| (p[1].elapsed_s - p[0].elapsed_s) * p[1].cpu_percent.unwrap_or(0.0) / 100.0)
+        .sum()
+}

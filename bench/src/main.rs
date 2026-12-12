@@ -1,4 +1,5 @@
 mod linux;
+mod text;
 
 use clap::{value_parser, Arg, ArgAction, Command};
 use serde::Serialize;
@@ -54,6 +55,8 @@ struct Stream {
 
 #[derive(Default)]
 struct Check {
+    first_stream: u16,
+    batches: u64,
     streams: [Stream; STREAMS],
     samples: u64,
     digest: Digest,
@@ -63,10 +66,11 @@ impl Check {
     fn add(&mut self, b: &Batch) -> io::Result<()> {
         let s = self
             .streams
-            .get_mut(b.stream as usize)
+            .get_mut(b.stream.wrapping_sub(self.first_stream) as usize)
             .ok_or_else(|| io::Error::other("unknown stream"))?;
         self.digest.update(b)?;
         let len = b.values.len() as u64;
+        self.batches += 1;
         self.samples += len;
         s.samples += len;
         s.first_us.get_or_insert(b.start_us);
@@ -86,6 +90,8 @@ struct Run {
     rate_multiplier: u64,
     capture: Options,
     keep: bool,
+    #[serde(flatten)]
+    text: Option<text::Input>,
 }
 
 fn measure(run: &Run, path: &Path, report: &mut Value) -> io::Result<bool> {
@@ -100,10 +106,19 @@ fn measure(run: &Run, path: &Path, report: &mut Value) -> io::Result<bool> {
         .and_then(|n| n.checked_mul(if paced { run.rate_multiplier } else { 1 }))
         .filter(|n| *n <= u64::MAX / 100_000_000)
         .ok_or_else(|| io::Error::other("workload overflow"))?;
-    let planned = groups * LEN * STREAMS as u64;
+    let planned = match run.text {
+        Some(input) => input.lines(run.seconds)?,
+        None => groups * LEN * STREAMS as u64,
+    };
     report["planned_samples"] = json!(planned);
     let session = Session {
-        source: format!("direct {} {}x seed={SEED}", run.mode, run.rate_multiplier),
+        source: match run.text {
+            Some(t) => format!(
+                "text {} lines/s jitter={} seed={SEED}",
+                t.lines_per_sec, t.block_jitter
+            ),
+            None => format!("direct {} {}x seed={SEED}", run.mode, run.rate_multiplier),
+        },
     };
     let (mut capture, worker) = match CaptureWriter::start(path, &session, run.capture) {
         Ok(pair) => pair,
@@ -116,24 +131,42 @@ fn measure(run: &Run, path: &Path, report: &mut Value) -> io::Result<bool> {
             return Err(e);
         }
     };
-    let mut generated = Check::default();
+    let first_stream = u16::from(run.text.is_some());
+    let mut generated = Check {
+        first_stream,
+        ..Check::default()
+    };
     let mut late = Duration::ZERO;
     let mut error = None;
     let seconds = run.seconds;
     let (stop, rx) = mpsc::channel();
     let start = Instant::now();
     let monitor = thread::spawn(move || linux::monitor(start, rx, hz as f64, seconds));
-    'generate: for n in 0..groups {
-        if paced {
-            let deadline = start + Duration::from_nanos(n * 100_000_000 / run.rate_multiplier);
-            thread::sleep(deadline.saturating_duration_since(Instant::now()));
-            late = late.max(deadline.elapsed());
-        }
-        for stream in 0..STREAMS {
-            let b = batch(stream as u16, n * LEN);
-            if let Err(e) = generated.add(&b).and_then(|_| capture.submit(b)) {
-                error = Some(e.to_string());
-                break 'generate;
+    if let Some(input) = run.text {
+        error = text::feed(
+            input,
+            seconds,
+            start,
+            &mut capture,
+            &mut generated,
+            &mut late,
+            report,
+        )
+        .err()
+        .map(|e| e.to_string());
+    } else {
+        'generate: for n in 0..groups {
+            if paced {
+                let deadline = start + Duration::from_nanos(n * 100_000_000 / run.rate_multiplier);
+                thread::sleep(deadline.saturating_duration_since(Instant::now()));
+                late = late.max(deadline.elapsed());
+            }
+            for stream in 0..STREAMS {
+                let b = batch(stream as u16, n * LEN);
+                if let Err(e) = generated.add(&b).and_then(|_| capture.submit(b)) {
+                    error = Some(e.to_string());
+                    break 'generate;
+                }
             }
         }
     }
@@ -157,7 +190,16 @@ fn measure(run: &Run, path: &Path, report: &mut Value) -> io::Result<bool> {
     report["through_finish_s"] = json!(finished.as_secs_f64());
     report["written_per_s_through_finish"] =
         json!(stats.samples_written as f64 / finished.as_secs_f64());
-    report["series"] = json!(series?);
+    let series = series?;
+    let cpu = linux::cpu_seconds(&series);
+    report["cpu_seconds"] = json!(cpu);
+    if run.text.is_some() && generated.samples > 0 {
+        report["cpu_us_per_line"] = json!(1e6 * cpu / generated.samples as f64);
+        if let Some(bytes) = report["wire_bytes"].as_u64() {
+            report["elapsed_bytes_per_s"] = json!(bytes as f64 / elapsed.as_secs_f64());
+        }
+    }
+    report["series"] = json!(series);
     report["losses"] = json!(generated.samples);
     if let Some(e) = stats.error.or(error) {
         return Err(io::Error::other(e));
@@ -166,16 +208,25 @@ fn measure(run: &Run, path: &Path, report: &mut Value) -> io::Result<bool> {
     let size = path.metadata()?.len();
     report["file_bytes"] = json!(size);
     report["bytes_per_sample"] = json!(size as f64 / generated.samples as f64);
-    let mut scanned = Check::default();
+    let mut scanned = Check {
+        first_stream,
+        ..Check::default()
+    };
     let before = Instant::now();
     let result = scan_samples(path, |b| scanned.add(b));
     report["scan_s"] = json!(before.elapsed().as_secs_f64());
     report["scanned"] = scanned.report();
     report["losses"] = json!(generated.samples as i64 - scanned.samples as i64);
+    let windows = if run.text.is_some() && result.is_ok() {
+        text::windows(path, planned, report)
+    } else {
+        Ok(())
+    };
     if !run.keep {
         fs::remove_file(path)?;
     }
     let summary = result?;
+    windows?;
     report["scan_batches"] = json!(summary.batches);
     report["scan_missing"] = json!(summary.missing);
     let mut pairs = generated.streams.iter().zip(&scanned.streams);
@@ -197,7 +248,7 @@ fn measure(run: &Run, path: &Path, report: &mut Value) -> io::Result<bool> {
             generated.samples == planned
                 && stats.samples_written == planned
                 && summary.samples == planned
-                && stats.batches_written == groups * STREAMS as u64
+                && stats.batches_written == generated.batches
                 && summary.batches == stats.batches_written
                 && summary.missing == 0,
         ),
@@ -205,20 +256,30 @@ fn measure(run: &Run, path: &Path, report: &mut Value) -> io::Result<bool> {
     for (k, v) in checks {
         report["checks"][k] = json!(v);
     }
-    Ok(checks.iter().all(|(_, passed)| *passed))
+    Ok(report["checks"]
+        .as_object()
+        .unwrap()
+        .values()
+        .all(|v| v == true))
 }
 
-fn direct() -> io::Result<bool> {
+fn execute() -> io::Result<bool> {
     let number = |name| {
         Arg::new(name)
             .long(name)
             .value_parser(value_parser!(u64).range(1..))
     };
+    let common = |name| {
+        Command::new(name)
+            .arg(number("seconds").required(true))
+            .arg(number("chunk-size").default_value("1048576"))
+            .arg(number("flush-ms").default_value("250"))
+            .arg(Arg::new("keep").long("keep").action(ArgAction::SetTrue))
+    };
     let args = Command::new("tracelab-bench")
         .subcommand_required(true)
         .subcommand(
-            Command::new("direct")
-                .arg(number("seconds").required(true))
+            common("direct")
                 .arg(
                     Arg::new("mode")
                         .long("mode")
@@ -226,25 +287,31 @@ fn direct() -> io::Result<bool> {
                         .default_value("paced"),
                 )
                 .arg(number("rate-multiplier").default_value("1"))
-                .arg(number("chunk-size").default_value("1048576"))
-                .arg(number("flush-ms").default_value("250"))
                 .arg(
                     Arg::new("out-dir")
                         .long("out-dir")
                         .value_parser(value_parser!(PathBuf))
                         .default_value("target/bench"),
-                )
-                .arg(Arg::new("keep").long("keep").action(ArgAction::SetTrue)),
+                ),
+        )
+        .subcommand(
+            common("text")
+                .arg(number("lines-per-sec").default_value("2500"))
+                .arg(
+                    Arg::new("block-jitter")
+                        .long("block-jitter")
+                        .action(ArgAction::SetTrue),
+                ),
         )
         .get_matches();
-    let args = args.subcommand_matches("direct").unwrap();
+    let (cmd, args) = args.subcommand().unwrap();
     let number = |name| *args.get_one::<u64>(name).unwrap();
-    let out = args.get_one::<PathBuf>("out-dir").unwrap();
-    let run = Run {
+    let mut run = Run {
         seconds: number("seconds"),
-        mode: args.get_one::<String>("mode").unwrap().clone(),
-        rate_multiplier: number("rate-multiplier"),
+        mode: cmd.into(),
+        rate_multiplier: 1,
         keep: args.get_flag("keep"),
+        text: None,
         capture: Options {
             chunk_size: number("chunk-size"),
             flush_ms: number("flush-ms"),
@@ -253,7 +320,36 @@ fn direct() -> io::Result<bool> {
         },
     };
     let rev = linux::command("git", &["rev-parse", "HEAD"]);
-    let base = format!("direct-{}-{}x-{:.12}", run.mode, run.rate_multiplier, rev);
+    let (out, base, step, workload) = if cmd == "text" {
+        let input = text::Input {
+            lines_per_sec: number("lines-per-sec"),
+            block_jitter: args.get_flag("block-jitter"),
+        };
+        run.text = Some(input);
+        let split = if input.block_jitter {
+            "jitter"
+        } else {
+            "plain"
+        };
+        (
+            Path::new("target/bench"),
+            format!(
+                "text-{split}-{}lps-{}s-{:.12}",
+                input.lines_per_sec, run.seconds, rev
+            ),
+            "0b.1c",
+            json!({"seed":SEED,"streams":STREAMS,"first_stream":1,"interval_us":text::INTERVAL_US,"emission_ms":10,"compression":"none","monitor_s":5}),
+        )
+    } else {
+        run.mode = args.get_one::<String>("mode").unwrap().clone();
+        run.rate_multiplier = number("rate-multiplier");
+        (
+            args.get_one::<PathBuf>("out-dir").unwrap().as_path(),
+            format!("direct-{}-{}x-{:.12}", run.mode, run.rate_multiplier, rev),
+            "0b.1b",
+            json!({"seed":SEED,"streams":STREAMS,"batch_values":LEN,"interval_us":INTERVAL_US,"compression":"none","monitor_s":5}),
+        )
+    };
     let evidence = Path::new("evidence/0b");
     fs::create_dir_all(evidence)?;
     // The 60 s and 1800 s runs can have the same mode, multiplier and revision.
@@ -270,10 +366,9 @@ fn direct() -> io::Result<bool> {
     let path = out.join(format!("{name}.mcap"));
     let dir = fs::create_dir_all(out);
     let mut record = json!({
-        "step":"0b.1b","started_utc":linux::command("date",&["-u","+%FT%TZ"]),
+        "step":step,"started_utc":linux::command("date",&["-u","+%FT%TZ"]),
         "machine":linux::machine(out),"git_revision":rev,"release":!cfg!(debug_assertions),
-        "settings":run,"workload":{"seed":SEED,"streams":STREAMS,"batch_values":LEN,
-            "interval_us":INTERVAL_US,"compression":"none","monitor_s":5},
+        "settings":run,"workload":workload,
         "recording":path, "stats":Stats::default(), "series":[],
         "checks":{"digest":false,"stream_counts":false,"first_last_times":false,"counts":false},
         "integrity":false
@@ -301,12 +396,25 @@ fn direct() -> io::Result<bool> {
         record["stats"]["stalls"],
         ok
     );
+    if run.text.is_some() {
+        println!("bytes/line | bytes/s | CPU us/line | peak blocks | peak batches | lost lines | diagnostics");
+        println!(
+            "{} | {} | {} | {} | {} | {} | {}",
+            record["bytes_per_line"],
+            record["wire_bytes_per_s"],
+            record["cpu_us_per_line"],
+            record["blocks"]["queue_high_water"],
+            record["stats"]["queue_high_water"],
+            record["ingest"]["lost_lines"],
+            record["ingest"]["diagnostics"]
+        );
+    }
     println!("{}", json_path.display());
     Ok(ok)
 }
 
 fn main() -> ExitCode {
-    match direct() {
+    match execute() {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::FAILURE,
         Err(e) => {
