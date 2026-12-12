@@ -1,0 +1,168 @@
+{
+  "bytes_per_sample": 3.193387733333333,
+  "capture_s": 1.054925073,
+  "checks": {
+    "counts": true,
+    "digest": true,
+    "first_last_times": true,
+    "stream_counts": true
+  },
+  "clock_ticks_per_second": 100,
+  "cpu_s_per_million": 0.13266666666666665,
+  "cpu_s_through_finish": 1.99,
+  "cpu_seconds": 1.9700000000000002,
+  "evidence": "evidence/0b/matrix-2048k-lz4-7754ae3aaeba.json",
+  "experiment": "matrix-2048k-lz4",
+  "file_bytes": 47900816,
+  "generated": {
+    "digest": "2b8410f1b5fc343a",
+    "samples": 15000000,
+    "streams": [
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      }
+    ]
+  },
+  "git_revision": "7754ae3aaebaf117dc9f7c71a4f73fb8404e1bb0",
+  "integrity": true,
+  "last_submission_s": 1.054925013,
+  "losses": 0,
+  "machine": {
+    "available_cpus": 9,
+    "cores_per_socket": 9,
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "kernel": "6.18.64 x86_64",
+    "load_average_at_start": 1.13,
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "power_mode": "unavailable",
+    "ram": "10206448 kB",
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "storage": {
+      "device": "/dev/vdb",
+      "filesystem": "ext4",
+      "free_bytes": 18625794048,
+      "type": "virtual block device, backing medium unavailable"
+    }
+  },
+  "max_lateness_us": 0,
+  "planned_samples": 15000000,
+  "python": {
+    "mcap": "1.7.0",
+    "messages": 12001,
+    "status": "passed",
+    "stream_samples": [
+      3750000,
+      3750000,
+      3750000,
+      3750000
+    ],
+    "validate_crcs": true
+  },
+  "recording": "target/bench/matrix-2048k-lz4-7754ae3aaeba.mcap",
+  "release": true,
+  "runs": [],
+  "scan_batches": 12000,
+  "scan_missing": 0,
+  "scan_s": 1.273604909,
+  "scanned": {
+    "digest": "2b8410f1b5fc343a",
+    "samples": 15000000,
+    "streams": [
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      }
+    ]
+  },
+  "series": [
+    {
+      "cpu_percent": null,
+      "elapsed_s": 0.000085147,
+      "rss_kib": 16772
+    },
+    {
+      "cpu_percent": 186.74751209774323,
+      "elapsed_s": 1.054985412,
+      "rss_kib": 16772
+    }
+  ],
+  "settings": {
+    "capture": {
+      "chunk_size": 2097152,
+      "compression": "lz4",
+      "flush_ms": 250,
+      "queue_batches": 64,
+      "sync_ms": 1000
+    },
+    "keep": true,
+    "mode": "flood",
+    "rate_multiplier": 1,
+    "seconds": 300
+  },
+  "started_utc": "2026-12-12T18:36:21Z",
+  "stats": {
+    "batches_accepted": 12000,
+    "batches_written": 12000,
+    "error": null,
+    "first_stall_us": 58369,
+    "flushes": 5,
+    "last_accepted": [
+      3,
+      3748750
+    ],
+    "max_sync_age_us": 1020858,
+    "queue_high_water": 64,
+    "samples_written": 15000000,
+    "stall_max_us": 20879,
+    "stall_total_us": 85779,
+    "stalls": 640,
+    "sync_max_us": 20571,
+    "sync_mean_us": 20571.456,
+    "syncs": 1,
+    "write_errors": 0
+  },
+  "step": "0b.3",
+  "through_finish_s": 1.063110018,
+  "warm_seek_p95_ms": 252.51969,
+  "workload": {
+    "batch_values": 1250,
+    "interval_us": 80,
+    "samples_per_second": 50000,
+    "seed": 42,
+    "streams": 4
+  },
+  "written_per_s_through_finish": 14109546.280279715
+}

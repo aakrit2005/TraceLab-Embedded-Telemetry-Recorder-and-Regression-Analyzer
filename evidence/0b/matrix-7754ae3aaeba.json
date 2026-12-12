@@ -1,0 +1,117 @@
+{
+  "step": "0b.3",
+  "git_revision": "7754ae3aaebaf117dc9f7c71a4f73fb8404e1bb0",
+  "release": true,
+  "started_utc": "2026-12-12T18:34:15Z",
+  "machine": {
+    "available_cpus": 9,
+    "cores_per_socket": 9,
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "kernel": "6.18.64 x86_64",
+    "load_average_at_start": 1.5,
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "power_mode": "unavailable",
+    "ram": "10206448 kB",
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "storage": {
+      "device": "/dev/vdb",
+      "filesystem": "ext4",
+      "free_bytes": 18898296832,
+      "type": "virtual block device, backing medium unavailable"
+    }
+  },
+  "command": "tracelab-bench matrix",
+  "features": [
+    "lz4",
+    "zstd"
+  ],
+  "exit_code": 1,
+  "targets": {
+    "sustained_samples_per_s_min": 50000,
+    "warm_whole_seek_p95_ms_exclusive": 100,
+    "worst_loss_ms_max": 500,
+    "flush_ms": 250
+  },
+  "rate_method": "Flood through finish for 300 s of source data. This measures headroom, not sustained elapsed-time performance.",
+  "configurations": {
+    "256k-none": {
+      "matrix": "matrix-256k-none-7754ae3aaeba.json",
+      "seek": "seek-256k-none-7754ae3aaeba.json",
+      "kills": "crash-256k-none-7754ae3aaeba.json",
+      "flood_samples_per_s": 12999861.149349721,
+      "flood_meets_rate": true,
+      "warm_four_stream_p95_ms": 143.883181,
+      "over_seek_target_ms": 43.883181,
+      "worst_loss_ms": 300.0,
+      "meets_loss_goal": true,
+      "eligible": false
+    },
+    "256k-lz4": {
+      "matrix": "matrix-256k-lz4-7754ae3aaeba.json",
+      "seek": "seek-256k-lz4-7754ae3aaeba.json",
+      "kills": "crash-256k-lz4-7754ae3aaeba.json",
+      "flood_samples_per_s": 13593782.706216384,
+      "flood_meets_rate": true,
+      "warm_four_stream_p95_ms": 127.492962,
+      "over_seek_target_ms": 27.492962,
+      "worst_loss_ms": 300.0,
+      "meets_loss_goal": true,
+      "eligible": false
+    },
+    "256k-zstd": {
+      "matrix": "matrix-256k-zstd-7754ae3aaeba.json",
+      "seek": "seek-256k-zstd-7754ae3aaeba.json",
+      "kills": "crash-256k-zstd-7754ae3aaeba.json",
+      "flood_samples_per_s": 10654874.189081766,
+      "flood_meets_rate": true,
+      "warm_four_stream_p95_ms": 139.42504,
+      "over_seek_target_ms": 39.42504,
+      "worst_loss_ms": 300.0,
+      "meets_loss_goal": true,
+      "eligible": false
+    },
+    "2048k-none": {
+      "matrix": "matrix-2048k-none-7754ae3aaeba.json",
+      "seek": "seek-2048k-none-7754ae3aaeba.json",
+      "kills": "crash-2048k-none-7754ae3aaeba.json",
+      "flood_samples_per_s": 15655051.387721837,
+      "flood_meets_rate": true,
+      "warm_four_stream_p95_ms": 223.754024,
+      "over_seek_target_ms": 123.754024,
+      "worst_loss_ms": 300.0,
+      "meets_loss_goal": true,
+      "eligible": false
+    },
+    "2048k-lz4": {
+      "matrix": "matrix-2048k-lz4-7754ae3aaeba.json",
+      "seek": "seek-2048k-lz4-7754ae3aaeba.json",
+      "kills": "crash-2048k-lz4-7754ae3aaeba.json",
+      "flood_samples_per_s": 14109546.280279715,
+      "flood_meets_rate": true,
+      "warm_four_stream_p95_ms": 252.51969,
+      "over_seek_target_ms": 152.51969,
+      "worst_loss_ms": 300.0,
+      "meets_loss_goal": true,
+      "eligible": false
+    },
+    "2048k-zstd": {
+      "matrix": "matrix-2048k-zstd-7754ae3aaeba.json",
+      "seek": "seek-2048k-zstd-7754ae3aaeba.json",
+      "kills": "crash-2048k-zstd-7754ae3aaeba.json",
+      "flood_samples_per_s": 10490137.498966748,
+      "flood_meets_rate": true,
+      "warm_four_stream_p95_ms": 267.457761,
+      "over_seek_target_ms": 167.457761,
+      "worst_loss_ms": 300.0,
+      "meets_loss_goal": true,
+      "eligible": false
+    }
+  },
+  "qualified": null,
+  "closest_seek": "256k-lz4",
+  "smallest_file": "2048k-zstd",
+  "trial_count": 120,
+  "integrity": true,
+  "all_python_crc_checks": true,
+  "decision": "Every four-stream warm seek p95 exceeded the target. Leave the writer defaults unchanged and skip the winner-only cadence sweep."
+}

@@ -74,3 +74,30 @@ Run `cargo run --locked --release -p tracelab-bench -- text --seconds 60` from t
 | [Mid-batch](kill-mid-batch-964ce7353f13.json) | 5 | 200 | 300 | 300 | 3,750 | 0 |
 
 The first three rows are seeded SIGKILL trials. The remaining rows are direct-capture aborts. Loss is the largest per-stream loss of accepted samples in each trial. **Text missed the 500 ms goal by 501.6 ms** in eight trials. The [timing profile](profiles/text-flush-964ce7353f13.json) shows the unflushed 626-sample batch in each miss. Process termination does not test power loss.
+
+## 0b.3 — Chunk size, compression and flush cadence
+
+**13 December 2026 IST · [7754ae3aaeba](https://github.com/aakrit2005/Tracelab/commit/7754ae3aaebaf117dc9f7c71a4f73fb8404e1bb0) · Rust 1.88.0 release · [Decision and margins](matrix-7754ae3aaeba.json)**
+
+**No configuration qualified.** Every warm four-stream p95 exceeded the 100 ms target. The closest was 256 KiB LZ4 at 127.49 ms, **27.49 ms over**. The smallest file, 2 MiB Zstd, missed by 167.46 ms. The matrix exited 1. The writers keep 1 MiB uncompressed chunks and capture keeps a 250 ms flush. With no winner, the 100/250/1,000 ms comparison did not run. JSON is unchanged.
+
+| Chunk and codec | Flood samples/s | CPU s/M | File bytes | B/sample | Scan s | Four streams ms | Stream 0 ms | Visits | Open µs / read ms | Worst loss ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [256 KiB plain](matrix-256k-none-7754ae3aaeba.json) | 12,999,861 | 0.1340 | 97,683,559 | 6.512 | 1.319 | [101.97 / 143.88 / 176.31](seek-256k-none-7754ae3aaeba.json) | 24.37 / 34.95 / 55.39 | 61.68 | 8.43 / 28.49 | [300](crash-256k-none-7754ae3aaeba.json) |
+| [256 KiB LZ4](matrix-256k-lz4-7754ae3aaeba.json) | 13,593,783 | 0.1327 | 48,200,077 | 3.213 | 1.253 | [112.13 / 127.49 / 142.66](seek-256k-lz4-7754ae3aaeba.json) | 27.68 / 33.18 / 46.54 | 61.60 | 6.69 / 24.03 | [300](crash-256k-lz4-7754ae3aaeba.json) |
+| [256 KiB Zstd](matrix-256k-zstd-7754ae3aaeba.json) | 10,654,874 | 0.1547 | 28,825,194 | 1.922 | 1.359 | [118.63 / 139.43 / 317.20](seek-256k-zstd-7754ae3aaeba.json) | 29.29 / 34.97 / 59.69 | 62.08 | 7.82 / 25.70 | [300](crash-256k-zstd-7754ae3aaeba.json) |
+| [2 MiB plain](matrix-2048k-none-7754ae3aaeba.json) | 15,655,051 | 0.1200 | 97,636,666 | 6.509 | 1.121 | [192.01 / 223.75 / 247.36](seek-2048k-none-7754ae3aaeba.json) | 48.14 / 57.74 / 68.29 | 14.36 | 8.55 / 30.01 | [300](crash-2048k-none-7754ae3aaeba.json) |
+| [2 MiB LZ4](matrix-2048k-lz4-7754ae3aaeba.json) | 14,109,546 | 0.1327 | 47,900,816 | 3.193 | 1.274 | [214.73 / 252.52 / 268.41](seek-2048k-lz4-7754ae3aaeba.json) | 53.01 / 63.89 / 105.69 | 14.64 | 9.71 / 29.19 | [300](crash-2048k-lz4-7754ae3aaeba.json) |
+| [2 MiB Zstd](matrix-2048k-zstd-7754ae3aaeba.json) | 10,490,137 | 0.1513 | 28,520,540 | 1.901 | 1.342 | [233.74 / 267.46 / 301.25](seek-2048k-zstd-7754ae3aaeba.json) | 58.11 / 70.04 / 86.44 | 14.96 | 7.33 / 31.89 | [300](crash-2048k-zstd-7754ae3aaeba.json) |
+
+**Integrity passed in all six runs.** Each flood wrote 300 s of source data in 12,000 batches. Scans matched all 15,000,000 samples, stream counts, timestamps and digest `2b8410f1b5fc343a`. Python `mcap` 1.7.0 read 12,001 messages per file with CRC validation enabled. The slowest flood ran at 209.8 times the 50,000 samples/s target. Flood measures throughput headroom. The [1,800 s paced run](direct-paced-1x-00ede1c9525e-1800s-1.json) tested sustained capture with the existing defaults.
+
+**Crash loss.** Each configuration used the same 20 seeded SIGKILL offsets at 50,000 samples/s. Every recovered prefix matched its generator. Across all six groups the median, p95 and worst per-trial maximum stream losses were 100, 200 and 300 ms. The worst loss was 3,750 accepted samples on one stream, 200 ms inside the 500 ms goal. Process termination does not test power loss.
+
+**Seek method.** Both latency columns show warm p50 / p95 / max for 100 seeded 10 s windows. After an initial pass and full scan, the same windows were read again, calling `read_samples_window` serially for streams 0–3. Visits count mean chunk reads per whole seek, including repeat visits to the session chunk. Open and read show the first file open and first indexed stream read. The file may already be cached. The tool prints the manual cold-cache command. We left the caches alone.
+
+**Leading suspect for the miss.** In a [separate profiling run](seek-7754ae3aaeba.json) of 256 KiB LZ4, Serde and serde_json accounted for 1,644 of 2,038 [CPU samples](profiles/seek-7754ae3aaeba.json) inside the executable (80.7%). Each call decodes the selected JSON batches before filtering by stream. The MCAP indexes show 2,522,750 values decoded on average for 500,000 returned. The profile includes the scan and both passes and is excluded from the table.
+
+**Conditions.** Runs were sequential on a quiet nine-vCPU AMD EPYC 7763 Linux VM. Physical storage type and power mode were unavailable. Linux `/proc/self/stat` supplied CPU time. Flood rate and CPU seconds per million samples include generation, digesting, writing and finalization. The scan is separate. Seed 42, four streams at 12,500 samples/s, 1,250 values per batch, 64 queued batches, 250 ms flush and 1,000 ms sync were fixed.
+
+Run `cargo run --locked --release -p tracelab-bench --features lz4,zstd -- matrix` from the repository root with Python `mcap`, `lz4` and `zstandard` available. For a retained recording, replace `matrix` with `seek <file> --windows 100 --seed 42`. Both codec features are off by default.
