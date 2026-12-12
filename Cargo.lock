@@ -470,6 +470,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tracelab-bench"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "serde",
+ "serde_json",
+ "tracelab-core",
+]
+
+[[package]]
 name = "tracelab-core"
 version = "0.1.0"
 dependencies = [

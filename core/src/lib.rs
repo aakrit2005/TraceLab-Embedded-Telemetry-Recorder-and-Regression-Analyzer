@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
+pub mod capture;
 mod clock;
 mod parser;
 pub mod record;

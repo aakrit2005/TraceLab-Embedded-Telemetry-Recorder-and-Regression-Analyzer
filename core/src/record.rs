@@ -62,6 +62,7 @@ impl Drop for TempFile {
 
 pub(crate) struct Recording {
     writer: mcap::Writer<File>,
+    sync_file: Option<File>,
     target: PathBuf,
     tmp: TempFile,
     sequence: u32,
@@ -92,6 +93,7 @@ impl Recording {
             path: tmp.into(),
             renamed: false,
         };
+        let sync_file = samples.then(|| file.try_clone()).transpose()?;
         let mut writer = mcap::WriteOptions::new()
             .profile(PROFILE)
             .library(LIBRARY)
@@ -114,6 +116,7 @@ impl Recording {
         }
         let mut recording = Self {
             writer,
+            sync_file,
             target: path.to_owned(),
             tmp,
             sequence: 0,
@@ -144,6 +147,17 @@ impl Recording {
         self.writer
             .write_to_known_channel(&header, &serde_json::to_vec(payload)?)
             .map_err(Error::other)
+    }
+
+    pub(crate) fn flush(&mut self) -> io::Result<()> {
+        self.writer.flush().map_err(Error::other)
+    }
+
+    pub(crate) fn sync(&self) -> io::Result<()> {
+        self.sync_file
+            .as_ref()
+            .ok_or_else(|| invalid("no sync handle"))?
+            .sync_data()
     }
 
     pub(crate) fn finish(mut self, verify: impl FnOnce(&Path) -> io::Result<()>) -> io::Result<()> {

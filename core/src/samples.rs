@@ -113,6 +113,20 @@ impl SampleWriter {
         Ok(())
     }
 
+    pub fn flush(&mut self) -> io::Result<()> {
+        self.recording
+            .as_mut()
+            .ok_or_else(|| invalid("writer aborted"))?
+            .flush()
+    }
+
+    pub fn sync(&self) -> io::Result<()> {
+        self.recording
+            .as_ref()
+            .ok_or_else(|| invalid("writer aborted"))?
+            .sync()
+    }
+
     pub fn finish(self) -> io::Result<()> {
         self.recording
             .ok_or_else(|| invalid("writer aborted"))?
