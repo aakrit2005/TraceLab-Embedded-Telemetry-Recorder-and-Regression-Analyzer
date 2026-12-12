@@ -101,3 +101,23 @@ The first three rows are seeded SIGKILL trials. The remaining rows are direct-ca
 **Conditions.** Runs were sequential on a quiet nine-vCPU AMD EPYC 7763 Linux VM. Physical storage type and power mode were unavailable. Linux `/proc/self/stat` supplied CPU time. Flood rate and CPU seconds per million samples include generation, digesting, writing and finalization. The scan is separate. Seed 42, four streams at 12,500 samples/s, 1,250 values per batch, 64 queued batches, 250 ms flush and 1,000 ms sync were fixed.
 
 Run `cargo run --locked --release -p tracelab-bench --features lz4,zstd -- matrix` from the repository root with Python `mcap`, `lz4` and `zstandard` available. For a retained recording, replace `matrix` with `seek <file> --windows 100 --seed 42`. Both codec features are off by default.
+
+## 0b.4 — Core queries and chart frames
+
+**WebView measurement pending: needs a desktop machine**
+
+**13 December 2026 IST · [a9731392cbbf](https://github.com/aakrit2005/Tracelab/commit/a9731392cbbfab616bc556c41dd79aeb9f04fdce) · Rust 1.88.0 release · [Raw query timings](query-window-a9731392cbbf.json) · [Ubuntu instructions](../../app/RUN-ON-LAPTOP.md)**
+
+| Measurement | Count | p50 ms | p95 ms | Max ms | Output bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One stream, indexed read and decimation | 400 | 26.26 | 35.23 | 84.34 | 39,032 |
+| Four serial streams, sum of core times | 100 | 106.95 | 144.18 | 185.37 | 156,128 |
+| Four serial streams, elapsed including packing | 100 | 108.15 | 145.29 | 186.82 | 156,128 |
+
+**The four-stream core p95 exceeded the 0b.3 warm seek target by 44.18 ms.** Of 100 windows, 77 took at least 100 ms in core alone. Each request read 125,000 samples and produced 3,000 points. A binary frame contains a 32-byte header, 32-bit relative microseconds, 64-bit values and one validity byte per point.
+
+**Leading suspect.** Repeated JSON decoding accounted for most sampled CPU activity. In a [separate run](query-window-a9731392cbbf-1.json), Serde and serde_json took 804 of 1,030 [CPU samples inside the executable](profiles/query-window-a9731392cbbf.json) (78.1%). Decimation accounted for 34 (3.3%). This profile includes the warm-up scan. The index counts imply 2,287,950 values decoded per four-stream window on average because each read filters streams after decoding. Profile timings are excluded from the table.
+
+**Input and method.** A [300 s paced capture](direct-paced-1x-7de805722994.json) on 7de805722994 retained 15,000,000 samples with zero losses or stalls. Both warm-up scans produced the same digest as the capture (`2b8410f1b5fc343a`). With no qualifying 0b.3 winner, the capture used 1 MiB uncompressed chunks, 250 ms flush, 1,000 ms sync and 64 queued batches. Seed 42 selected the same 100 ten-second windows as 0b.3. Percentiles use nearest rank. A quiet nine-vCPU Linux VM ran the release queries. Rust `Instant` measured elapsed time and Linux `/proc` supplied machine and capture counters. Physical storage and power mode were unavailable.
+
+**Desktop work remaining.** The app requests plots concurrently and replays the recording as a live-view proxy. IPC, frontend decode, canvas draw, visible-window latency, stalls and the 30 fps four-plot target remain unmeasured. Run one plot, then four plots for 60 seconds each on Ubuntu. Windows (WebView2) and macOS (WKWebView) are deferred.

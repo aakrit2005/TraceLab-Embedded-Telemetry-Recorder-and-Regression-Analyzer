@@ -1,0 +1,448 @@
+{
+  "bytes_per_sample": 6.520400666666666,
+  "capture_s": 300.000103366,
+  "checks": {
+    "counts": true,
+    "digest": true,
+    "first_last_times": true,
+    "stream_counts": true
+  },
+  "clock_ticks_per_second": 100,
+  "cpu_s_per_million": 0.21066666666666667,
+  "cpu_s_through_finish": 3.16,
+  "cpu_seconds": 3.1499999999999995,
+  "file_bytes": 97806010,
+  "generated": {
+    "digest": "2b8410f1b5fc343a",
+    "samples": 15000000,
+    "streams": [
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      }
+    ]
+  },
+  "git_revision": "7de8057229940e635393485549c07d28525bd37b",
+  "integrity": true,
+  "last_submission_s": 299.900418217,
+  "losses": 0,
+  "machine": {
+    "available_cpus": 9,
+    "cores_per_socket": 9,
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "kernel": "6.18.64 x86_64",
+    "load_average_at_start": 2.24,
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "power_mode": "unavailable",
+    "ram": "10206448 kB",
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "storage": {
+      "device": "/dev/vdb",
+      "filesystem": "ext4",
+      "free_bytes": 18550661120,
+      "type": "virtual block device, backing medium unavailable"
+    }
+  },
+  "max_lateness_us": 3198,
+  "planned_samples": 15000000,
+  "recording": "target/bench/direct-paced-1x-7de805722994.mcap",
+  "release": true,
+  "scan_batches": 12000,
+  "scan_missing": 0,
+  "scan_s": 1.216700777,
+  "scanned": {
+    "digest": "2b8410f1b5fc343a",
+    "samples": 15000000,
+    "streams": [
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 299999920,
+        "samples": 3750000
+      }
+    ]
+  },
+  "series": [
+    {
+      "cpu_percent": null,
+      "elapsed_s": 0.000348653,
+      "rss_kib": 2872
+    },
+    {
+      "cpu_percent": 0.800025235676024,
+      "elapsed_s": 5.000190935,
+      "rss_kib": 3148
+    },
+    {
+      "cpu_percent": 1.1999893248949656,
+      "elapsed_s": 10.000235415,
+      "rss_kib": 3164
+    },
+    {
+      "cpu_percent": 1.2000291309471598,
+      "elapsed_s": 15.000114039,
+      "rss_kib": 3176
+    },
+    {
+      "cpu_percent": 0.9999927864520356,
+      "elapsed_s": 20.000150107,
+      "rss_kib": 3196
+    },
+    {
+      "cpu_percent": 1.9999946476143247,
+      "elapsed_s": 25.000163488,
+      "rss_kib": 3196
+    },
+    {
+      "cpu_percent": 0.9999971472081383,
+      "elapsed_s": 30.000177752,
+      "rss_kib": 3212
+    },
+    {
+      "cpu_percent": 0.9999167775265559,
+      "elapsed_s": 35.000593899,
+      "rss_kib": 3236
+    },
+    {
+      "cpu_percent": 1.2001152669910038,
+      "elapsed_s": 40.000113666,
+      "rss_kib": 3236
+    },
+    {
+      "cpu_percent": 1.1999640574765855,
+      "elapsed_s": 45.000263431,
+      "rss_kib": 3240
+    },
+    {
+      "cpu_percent": 0.6000071968463232,
+      "elapsed_s": 50.000203458,
+      "rss_kib": 3244
+    },
+    {
+      "cpu_percent": 0.9999827466976822,
+      "elapsed_s": 55.000289726,
+      "rss_kib": 3248
+    },
+    {
+      "cpu_percent": 1.200050718223525,
+      "elapsed_s": 60.000078409,
+      "rss_kib": 3268
+    },
+    {
+      "cpu_percent": 1.1998172308813657,
+      "elapsed_s": 65.000840063,
+      "rss_kib": 3320
+    },
+    {
+      "cpu_percent": 1.0001560519484103,
+      "elapsed_s": 70.000059925,
+      "rss_kib": 3320
+    },
+    {
+      "cpu_percent": 0.9999920946624952,
+      "elapsed_s": 75.000099452,
+      "rss_kib": 3344
+    },
+    {
+      "cpu_percent": 0.9999994036003561,
+      "elapsed_s": 80.000102434,
+      "rss_kib": 3352
+    },
+    {
+      "cpu_percent": 0.7999880912172763,
+      "elapsed_s": 85.000176865,
+      "rss_kib": 3352
+    },
+    {
+      "cpu_percent": 1.2000187320524025,
+      "elapsed_s": 90.000098816,
+      "rss_kib": 3360
+    },
+    {
+      "cpu_percent": 0.7999952990676251,
+      "elapsed_s": 95.000128197,
+      "rss_kib": 3368
+    },
+    {
+      "cpu_percent": 1.2000089410266157,
+      "elapsed_s": 100.000090943,
+      "rss_kib": 3380
+    },
+    {
+      "cpu_percent": 1.5996760940651893,
+      "elapsed_s": 105.001103354,
+      "rss_kib": 3380
+    },
+    {
+      "cpu_percent": 1.60027687190299,
+      "elapsed_s": 110.000238279,
+      "rss_kib": 3388
+    },
+    {
+      "cpu_percent": 1.3999847396063452,
+      "elapsed_s": 115.000292781,
+      "rss_kib": 3396
+    },
+    {
+      "cpu_percent": 1.8000027169240993,
+      "elapsed_s": 120.000285234,
+      "rss_kib": 3396
+    },
+    {
+      "cpu_percent": 1.1999640869948196,
+      "elapsed_s": 125.000434876,
+      "rss_kib": 3404
+    },
+    {
+      "cpu_percent": 1.2000071443625357,
+      "elapsed_s": 130.000405108,
+      "rss_kib": 3508
+    },
+    {
+      "cpu_percent": 1.3999634251155426,
+      "elapsed_s": 135.000535736,
+      "rss_kib": 3508
+    },
+    {
+      "cpu_percent": 1.2000944191085552,
+      "elapsed_s": 140.000142354,
+      "rss_kib": 3508
+    },
+    {
+      "cpu_percent": 0.9999895751086803,
+      "elapsed_s": 145.000194479,
+      "rss_kib": 3508
+    },
+    {
+      "cpu_percent": 0.799985061718943,
+      "elapsed_s": 150.000287845,
+      "rss_kib": 3508
+    },
+    {
+      "cpu_percent": 1.0000246988100183,
+      "elapsed_s": 155.000164354,
+      "rss_kib": 3556
+    },
+    {
+      "cpu_percent": 1.0000091084829599,
+      "elapsed_s": 160.000118812,
+      "rss_kib": 3576
+    },
+    {
+      "cpu_percent": 1.000000575000332,
+      "elapsed_s": 165.000115937,
+      "rss_kib": 3580
+    },
+    {
+      "cpu_percent": 0.7999927887050059,
+      "elapsed_s": 170.000161008,
+      "rss_kib": 3580
+    },
+    {
+      "cpu_percent": 1.2000014947218594,
+      "elapsed_s": 175.00015478,
+      "rss_kib": 3580
+    },
+    {
+      "cpu_percent": 0.9999530146077297,
+      "elapsed_s": 180.000389718,
+      "rss_kib": 3580
+    },
+    {
+      "cpu_percent": 1.2000313467388284,
+      "elapsed_s": 185.00025911,
+      "rss_kib": 3580
+    },
+    {
+      "cpu_percent": 0.7999968128126977,
+      "elapsed_s": 190.00027903,
+      "rss_kib": 3580
+    },
+    {
+      "cpu_percent": 0.9999985994019602,
+      "elapsed_s": 195.000286033,
+      "rss_kib": 3580
+    },
+    {
+      "cpu_percent": 0.8000200997049859,
+      "elapsed_s": 200.000160413,
+      "rss_kib": 3580
+    },
+    {
+      "cpu_percent": 1.0000019912039677,
+      "elapsed_s": 205.000150457,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 0.8000031464123742,
+      "elapsed_s": 210.000130792,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 1.0000004902002404,
+      "elapsed_s": 215.000128341,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 0.7999989724813177,
+      "elapsed_s": 220.000134763,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 0.9999687205784353,
+      "elapsed_s": 225.000291165,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 1.0000180501257976,
+      "elapsed_s": 230.000200916,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 0.8000118024141197,
+      "elapsed_s": 235.000127152,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 1.0000017742031488,
+      "elapsed_s": 240.000118281,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 0.9999975762058767,
+      "elapsed_s": 245.0001304,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 0.999915210189922,
+      "elapsed_s": 250.000554385,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 1.0000782015149978,
+      "elapsed_s": 255.000163408,
+      "rss_kib": 3596
+    },
+    {
+      "cpu_percent": 0.7998067110320621,
+      "elapsed_s": 260.001371756,
+      "rss_kib": 3704
+    },
+    {
+      "cpu_percent": 0.8001996386070431,
+      "elapsed_s": 265.000124326,
+      "rss_kib": 3704
+    },
+    {
+      "cpu_percent": 1.1999288619774238,
+      "elapsed_s": 270.000420752,
+      "rss_kib": 3636
+    },
+    {
+      "cpu_percent": 0.800042949825741,
+      "elapsed_s": 275.00015233,
+      "rss_kib": 3636
+    },
+    {
+      "cpu_percent": 0.7999998508800222,
+      "elapsed_s": 280.000153262,
+      "rss_kib": 3640
+    },
+    {
+      "cpu_percent": 0.6000036059016746,
+      "elapsed_s": 285.000123213,
+      "rss_kib": 3640
+    },
+    {
+      "cpu_percent": 0.9997341848764649,
+      "elapsed_s": 290.001452642,
+      "rss_kib": 3472
+    },
+    {
+      "cpu_percent": 1.0002540879442816,
+      "elapsed_s": 295.000182525,
+      "rss_kib": 3472
+    },
+    {
+      "cpu_percent": 0.9999476693386492,
+      "elapsed_s": 300.000444192,
+      "rss_kib": 3476
+    }
+  ],
+  "settings": {
+    "capture": {
+      "chunk_size": 1048576,
+      "compression": "none",
+      "flush_ms": 250,
+      "queue_batches": 64,
+      "sync_ms": 1000
+    },
+    "keep": true,
+    "mode": "paced",
+    "rate_multiplier": 1,
+    "seconds": 300
+  },
+  "started_utc": "2026-12-12T20:56:20Z",
+  "stats": {
+    "batches_accepted": 12000,
+    "batches_written": 12000,
+    "error": null,
+    "first_stall_us": null,
+    "flushes": 1200,
+    "last_accepted": [
+      3,
+      3748750
+    ],
+    "max_sync_age_us": 1028924,
+    "queue_high_water": 4,
+    "samples_written": 15000000,
+    "stall_max_us": 0,
+    "stall_total_us": 0,
+    "stalls": 0,
+    "sync_max_us": 32324,
+    "sync_mean_us": 3815.6944099999996,
+    "syncs": 300,
+    "write_errors": 0
+  },
+  "step": "0b.1b",
+  "through_finish_s": 300.011836216,
+  "workload": {
+    "batch_values": 1250,
+    "compression": "none",
+    "interval_us": 80,
+    "monitor_s": 5,
+    "seed": 42,
+    "streams": 4
+  },
+  "written_per_s_through_finish": 49998.02737516138
+}
