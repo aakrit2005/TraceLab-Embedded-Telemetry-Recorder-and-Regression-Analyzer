@@ -1,0 +1,12 @@
+{
+  "productName": "TraceLab",
+  "version": "0.1.0",
+  "identifier": "dev.tracelab.measure",
+  "build": { "frontendDist": "dist" },
+  "app": {
+    "windows": [
+      { "title": "TraceLab · 0b.4", "width": 1536, "height": 900 }
+    ]
+  },
+  "bundle": { "active": false }
+}

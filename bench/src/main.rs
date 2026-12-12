@@ -1,6 +1,6 @@
 mod kill;
-mod linux;
 mod matrix;
+mod query;
 mod recovery;
 mod text;
 
@@ -16,6 +16,7 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+use tracelab_bench::linux;
 use tracelab_core::{
     capture::{CaptureWriter, Options, Stats},
     record::Session,
@@ -329,6 +330,13 @@ fn execute() -> io::Result<bool> {
         .subcommand(Command::new("kill-run"))
         .subcommand(Command::new("matrix"))
         .subcommand(
+            Command::new("query-window").arg(
+                Arg::new("file")
+                    .required(true)
+                    .value_parser(value_parser!(PathBuf)),
+            ),
+        )
+        .subcommand(
             Command::new("seek")
                 .arg(
                     Arg::new("file")
@@ -365,6 +373,7 @@ fn execute() -> io::Result<bool> {
     let number = |name| *args.get_one::<u64>(name).unwrap();
     match cmd {
         "matrix" => return matrix::run(),
+        "query-window" => return query::run(path("file")),
         "seek" => {
             return matrix::seek(
                 path("file"),

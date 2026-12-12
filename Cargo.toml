@@ -1,4 +1,4 @@
 [workspace]
-members = ["core", "cli", "bench"]
+members = ["core", "cli", "bench", "app"]
 default-members = ["core", "cli"]
 resolver = "2"

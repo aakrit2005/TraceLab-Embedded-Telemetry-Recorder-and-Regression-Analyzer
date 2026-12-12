@@ -8,16 +8,16 @@ use std::{
     process::Command,
     time::Instant,
 };
+use tracelab_bench::frame::WIDTH_US as WIDTH;
 use tracelab_core::{
     capture::{Compression, Options},
     record::hooks,
     samples::{read_samples_window, scan_samples},
 };
 
-const WIDTH: u64 = 10_000_000;
 const KILLS: usize = 20;
 
-fn distribution(mut times: Vec<u64>) -> Value {
+pub(crate) fn distribution(mut times: Vec<u64>) -> Value {
     times.sort_unstable();
     let at = |p: usize| times[(times.len() * p).div_ceil(100) - 1] as f64 / 1e6;
     json!({"p50":at(50),"p95":at(95),"max":at(100)})

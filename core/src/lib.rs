@@ -7,6 +7,7 @@ mod parser;
 pub mod record;
 pub mod samples;
 mod sim;
+pub mod view;
 pub use clock::{compare_raw, resolve, Raw};
 pub use parser::{compare_parsed, parse, Diagnostic, Parsed, Parser};
 pub use sim::{chunk, simulate, Fault, Scenario, Sim};
