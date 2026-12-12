@@ -1,0 +1,2027 @@
+{
+  "experiment": "kill-text",
+  "git_revision": "964ce7353f13112fec30b29cfe4dc6c183789b8f",
+  "integrity": true,
+  "machine": {
+    "available_cpus": 9,
+    "cores_per_socket": 9,
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "kernel": "6.18.64 x86_64",
+    "load_average_at_start": 0.05,
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "power_mode": "unavailable",
+    "ram": "10206448 kB",
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "storage": {
+      "device": "/dev/vdb",
+      "filesystem": "ext4",
+      "free_bytes": 19804332032,
+      "type": "virtual block device, backing medium unavailable"
+    }
+  },
+  "max_stream_loss_ms": {
+    "median": 0.0,
+    "p95": 1001.6,
+    "worst": 1001.6
+  },
+  "release": true,
+  "runs": [
+    {
+      "die_at": null,
+      "elapsed_us": 10323706,
+      "file_bytes": 168491,
+      "integrity": true,
+      "last_flush_us": 10250593,
+      "last_text_submit_us": 10020327,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.05,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804332032,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 10322518,
+      "prefix": {
+        "batches": 40,
+        "complete": false,
+        "last_sequence": 40,
+        "samples": 25040,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:11:21Z",
+      "streams": [
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 1
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 2
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 3
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 5770893,
+      "file_bytes": 78863,
+      "integrity": true,
+      "last_flush_us": 5251081,
+      "last_text_submit_us": 5010306,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.04,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804332032,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 5770196,
+      "prefix": {
+        "batches": 20,
+        "complete": false,
+        "last_sequence": 20,
+        "samples": 12520,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:11:31Z",
+      "streams": [
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 1
+        },
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 2
+        },
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 3
+        },
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 5661382,
+      "file_bytes": 78863,
+      "integrity": true,
+      "last_flush_us": 5250550,
+      "last_text_submit_us": 5010621,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.04,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804332032,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 5659021,
+      "prefix": {
+        "batches": 20,
+        "complete": false,
+        "last_sequence": 20,
+        "samples": 12520,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:11:37Z",
+      "streams": [
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 1
+        },
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 2
+        },
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 3
+        },
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 6638764,
+      "file_bytes": 96788,
+      "integrity": true,
+      "last_flush_us": 6250514,
+      "last_text_submit_us": 6010199,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.04,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804332032,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 6633938,
+      "prefix": {
+        "batches": 24,
+        "complete": false,
+        "last_sequence": 24,
+        "samples": 15024,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:11:43Z",
+      "streams": [
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 1
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 2
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 3
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 7668029,
+      "file_bytes": 114714,
+      "integrity": true,
+      "last_flush_us": 7250679,
+      "last_text_submit_us": 7020312,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.03,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804332032,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 7665642,
+      "prefix": {
+        "batches": 28,
+        "complete": false,
+        "last_sequence": 28,
+        "samples": 17528,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:11:50Z",
+      "streams": [
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 1
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 2
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 3
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 10507107,
+      "file_bytes": 168491,
+      "integrity": true,
+      "last_flush_us": 10250639,
+      "last_text_submit_us": 10020426,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.03,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804332032,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 10506078,
+      "prefix": {
+        "batches": 40,
+        "complete": false,
+        "last_sequence": 40,
+        "samples": 25040,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:11:58Z",
+      "streams": [
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 1
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 2
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 3
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 7203923,
+      "file_bytes": 114635,
+      "integrity": true,
+      "last_flush_us": 6250590,
+      "last_text_submit_us": 7020296,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.02,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804332032,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 7202126,
+      "prefix": {
+        "batches": 24,
+        "complete": false,
+        "last_sequence": 24,
+        "samples": 15024,
+        "source": "text",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:12:08Z",
+      "streams": [
+        {
+          "accepted_last": 4381,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 3755,
+          "stream": 1
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 3755,
+          "stream": 2
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 3755,
+          "stream": 3
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 3755,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 11911313,
+      "file_bytes": 186420,
+      "integrity": true,
+      "last_flush_us": 11250806,
+      "last_text_submit_us": 11020299,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.02,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804332032,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 11909592,
+      "prefix": {
+        "batches": 44,
+        "complete": false,
+        "last_sequence": 44,
+        "samples": 27544,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:12:15Z",
+      "streams": [
+        {
+          "accepted_last": 6885,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6885,
+          "stream": 1
+        },
+        {
+          "accepted_last": 6885,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6885,
+          "stream": 2
+        },
+        {
+          "accepted_last": 6885,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6885,
+          "stream": 3
+        },
+        {
+          "accepted_last": 6885,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6885,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 4053049,
+      "file_bytes": 60858,
+      "integrity": true,
+      "last_flush_us": 3251230,
+      "last_text_submit_us": 4010350,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.02,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 4052087,
+      "prefix": {
+        "batches": 12,
+        "complete": false,
+        "last_sequence": 12,
+        "samples": 7512,
+        "source": "text",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:12:27Z",
+      "streams": [
+        {
+          "accepted_last": 2503,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 1877,
+          "stream": 1
+        },
+        {
+          "accepted_last": 2503,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 1877,
+          "stream": 2
+        },
+        {
+          "accepted_last": 2503,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 1877,
+          "stream": 3
+        },
+        {
+          "accepted_last": 2503,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 1877,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 8205290,
+      "file_bytes": 132560,
+      "integrity": true,
+      "last_flush_us": 7250774,
+      "last_text_submit_us": 8020375,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.01,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 8203141,
+      "prefix": {
+        "batches": 28,
+        "complete": false,
+        "last_sequence": 28,
+        "samples": 17528,
+        "source": "text",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:12:32Z",
+      "streams": [
+        {
+          "accepted_last": 5007,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 4381,
+          "stream": 1
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 4381,
+          "stream": 2
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 4381,
+          "stream": 3
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 4381,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 6978391,
+      "file_bytes": 96788,
+      "integrity": true,
+      "last_flush_us": 6251916,
+      "last_text_submit_us": 6010405,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.01,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 6976548,
+      "prefix": {
+        "batches": 24,
+        "complete": false,
+        "last_sequence": 24,
+        "samples": 15024,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:12:40Z",
+      "streams": [
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 1
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 2
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 3
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 9799299,
+      "file_bytes": 150565,
+      "integrity": true,
+      "last_flush_us": 9250707,
+      "last_text_submit_us": 9020288,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.01,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 9794854,
+      "prefix": {
+        "batches": 36,
+        "complete": false,
+        "last_sequence": 36,
+        "samples": 22536,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:12:47Z",
+      "streams": [
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 1
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 2
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 3
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 11077141,
+      "file_bytes": 186341,
+      "integrity": true,
+      "last_flush_us": 10250558,
+      "last_text_submit_us": 11020366,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.09,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 11076129,
+      "prefix": {
+        "batches": 40,
+        "complete": false,
+        "last_sequence": 40,
+        "samples": 25040,
+        "source": "text",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:12:57Z",
+      "streams": [
+        {
+          "accepted_last": 6885,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 6259,
+          "stream": 1
+        },
+        {
+          "accepted_last": 6885,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 6259,
+          "stream": 2
+        },
+        {
+          "accepted_last": 6885,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 6259,
+          "stream": 3
+        },
+        {
+          "accepted_last": 6885,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 6259,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 11272159,
+      "file_bytes": 186420,
+      "integrity": true,
+      "last_flush_us": 11250497,
+      "last_text_submit_us": 11020341,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.07,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 11270994,
+      "prefix": {
+        "batches": 44,
+        "complete": false,
+        "last_sequence": 44,
+        "samples": 27544,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:13:08Z",
+      "streams": [
+        {
+          "accepted_last": 6885,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6885,
+          "stream": 1
+        },
+        {
+          "accepted_last": 6885,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6885,
+          "stream": 2
+        },
+        {
+          "accepted_last": 6885,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6885,
+          "stream": 3
+        },
+        {
+          "accepted_last": 6885,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6885,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 8586112,
+      "file_bytes": 132639,
+      "integrity": true,
+      "last_flush_us": 8250657,
+      "last_text_submit_us": 8020345,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.14,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 8584945,
+      "prefix": {
+        "batches": 32,
+        "complete": false,
+        "last_sequence": 32,
+        "samples": 20032,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:13:19Z",
+      "streams": [
+        {
+          "accepted_last": 5007,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5007,
+          "stream": 1
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5007,
+          "stream": 2
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5007,
+          "stream": 3
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5007,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 6383676,
+      "file_bytes": 96788,
+      "integrity": true,
+      "last_flush_us": 6250625,
+      "last_text_submit_us": 6010282,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.12,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 6382585,
+      "prefix": {
+        "batches": 24,
+        "complete": false,
+        "last_sequence": 24,
+        "samples": 15024,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:13:28Z",
+      "streams": [
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 1
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 2
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 3
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3755,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 9126773,
+      "file_bytes": 150486,
+      "integrity": true,
+      "last_flush_us": 8250661,
+      "last_text_submit_us": 9020286,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.11,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 9125906,
+      "prefix": {
+        "batches": 32,
+        "complete": false,
+        "last_sequence": 32,
+        "samples": 20032,
+        "source": "text",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:13:34Z",
+      "streams": [
+        {
+          "accepted_last": 5633,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 5007,
+          "stream": 1
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 5007,
+          "stream": 2
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 5007,
+          "stream": 3
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 5007,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 10361456,
+      "file_bytes": 168491,
+      "integrity": true,
+      "last_flush_us": 10250595,
+      "last_text_submit_us": 10020358,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.09,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 10356530,
+      "prefix": {
+        "batches": 40,
+        "complete": false,
+        "last_sequence": 40,
+        "samples": 25040,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:13:44Z",
+      "streams": [
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 1
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 2
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 3
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 5856973,
+      "file_bytes": 78863,
+      "integrity": true,
+      "last_flush_us": 5250919,
+      "last_text_submit_us": 5010901,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.08,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 5855718,
+      "prefix": {
+        "batches": 20,
+        "complete": false,
+        "last_sequence": 20,
+        "samples": 12520,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:13:54Z",
+      "streams": [
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 1
+        },
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 2
+        },
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 3
+        },
+        {
+          "accepted_last": 3129,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 3129,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 4007934,
+      "file_bytes": 45499,
+      "integrity": true,
+      "last_flush_us": 3250510,
+      "last_text_submit_us": 3010350,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.07,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 4007259,
+      "prefix": {
+        "batches": 12,
+        "complete": false,
+        "last_sequence": 12,
+        "samples": 7512,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:14:00Z",
+      "streams": [
+        {
+          "accepted_last": 1877,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 1877,
+          "stream": 1
+        },
+        {
+          "accepted_last": 1877,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 1877,
+          "stream": 2
+        },
+        {
+          "accepted_last": 1877,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 1877,
+          "stream": 3
+        },
+        {
+          "accepted_last": 1877,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 1877,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 7818651,
+      "file_bytes": 114714,
+      "integrity": true,
+      "last_flush_us": 7250573,
+      "last_text_submit_us": 7020385,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.07,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 7817576,
+      "prefix": {
+        "batches": 28,
+        "complete": false,
+        "last_sequence": 28,
+        "samples": 17528,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:14:04Z",
+      "streams": [
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 1
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 2
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 3
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 6091102,
+      "file_bytes": 96709,
+      "integrity": true,
+      "last_flush_us": 5250515,
+      "last_text_submit_us": 6010756,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.06,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 6089998,
+      "prefix": {
+        "batches": 20,
+        "complete": false,
+        "last_sequence": 20,
+        "samples": 12520,
+        "source": "text",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:14:12Z",
+      "streams": [
+        {
+          "accepted_last": 3755,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 3129,
+          "stream": 1
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 3129,
+          "stream": 2
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 3129,
+          "stream": 3
+        },
+        {
+          "accepted_last": 3755,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 3129,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 7322320,
+      "file_bytes": 114714,
+      "integrity": true,
+      "last_flush_us": 7250504,
+      "last_text_submit_us": 7020341,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.05,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 7320749,
+      "prefix": {
+        "batches": 28,
+        "complete": false,
+        "last_sequence": 28,
+        "samples": 17528,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:14:18Z",
+      "streams": [
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 1
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 2
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 3
+        },
+        {
+          "accepted_last": 4381,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 4381,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 10381468,
+      "file_bytes": 168491,
+      "integrity": true,
+      "last_flush_us": 10250525,
+      "last_text_submit_us": 10020403,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.05,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 10380191,
+      "prefix": {
+        "batches": 40,
+        "complete": false,
+        "last_sequence": 40,
+        "samples": 25040,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:14:25Z",
+      "streams": [
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 1
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 2
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 3
+        },
+        {
+          "accepted_last": 6259,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 6259,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 9676695,
+      "file_bytes": 150565,
+      "integrity": true,
+      "last_flush_us": 9250898,
+      "last_text_submit_us": 9020353,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.04,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 9673590,
+      "prefix": {
+        "batches": 36,
+        "complete": false,
+        "last_sequence": 36,
+        "samples": 22536,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:14:36Z",
+      "streams": [
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 1
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 2
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 3
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 8141191,
+      "file_bytes": 132560,
+      "integrity": true,
+      "last_flush_us": 7250755,
+      "last_text_submit_us": 8020286,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.03,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 8140160,
+      "prefix": {
+        "batches": 28,
+        "complete": false,
+        "last_sequence": 28,
+        "samples": 17528,
+        "source": "text",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:14:46Z",
+      "streams": [
+        {
+          "accepted_last": 5007,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 4381,
+          "stream": 1
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 4381,
+          "stream": 2
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 4381,
+          "stream": 3
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 4381,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 8828482,
+      "file_bytes": 132639,
+      "integrity": true,
+      "last_flush_us": 8250468,
+      "last_text_submit_us": 8020488,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.03,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 8827063,
+      "prefix": {
+        "batches": 32,
+        "complete": false,
+        "last_sequence": 32,
+        "samples": 20032,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:14:54Z",
+      "streams": [
+        {
+          "accepted_last": 5007,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5007,
+          "stream": 1
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5007,
+          "stream": 2
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5007,
+          "stream": 3
+        },
+        {
+          "accepted_last": 5007,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5007,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 9467055,
+      "file_bytes": 150565,
+      "integrity": true,
+      "last_flush_us": 9250480,
+      "last_text_submit_us": 9020349,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.02,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 9465668,
+      "prefix": {
+        "batches": 36,
+        "complete": false,
+        "last_sequence": 36,
+        "samples": 22536,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:15:03Z",
+      "streams": [
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 1
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 2
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 3
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 4199217,
+      "file_bytes": 60858,
+      "integrity": true,
+      "last_flush_us": 3250820,
+      "last_text_submit_us": 4010323,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.02,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 4198102,
+      "prefix": {
+        "batches": 12,
+        "complete": false,
+        "last_sequence": 12,
+        "samples": 7512,
+        "source": "text",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:15:12Z",
+      "streams": [
+        {
+          "accepted_last": 2503,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 1877,
+          "stream": 1
+        },
+        {
+          "accepted_last": 2503,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 1877,
+          "stream": 2
+        },
+        {
+          "accepted_last": 2503,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 1877,
+          "stream": 3
+        },
+        {
+          "accepted_last": 2503,
+          "loss_ms": 1001.6,
+          "loss_samples": 626,
+          "recovered_last": 1877,
+          "stream": 4
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 9256953,
+      "file_bytes": 150565,
+      "integrity": true,
+      "last_flush_us": 9250553,
+      "last_text_submit_us": 9022376,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.02,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 19804327936,
+          "type": "virtual block device, backing medium unavailable"
+        }
+      },
+      "offset_us": 9255582,
+      "prefix": {
+        "batches": 36,
+        "complete": false,
+        "last_sequence": 36,
+        "samples": 22536,
+        "source": "text",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T15:15:17Z",
+      "streams": [
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 1
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 2
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 3
+        },
+        {
+          "accepted_last": 5633,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 5633,
+          "stream": 4
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "capture": {
+      "chunk_size": 1048576,
+      "flush_ms": 250,
+      "queue_batches": 64,
+      "sync_ms": 1000
+    },
+    "compression": "none",
+    "goal_ms": 500,
+    "progress_ms": 10,
+    "samples_per_second": 2500,
+    "scenario": "text",
+    "seed": 42,
+    "trials": 30
+  },
+  "started_utc": "2026-12-12T15:11:21Z",
+  "step": "0b.2"
+}

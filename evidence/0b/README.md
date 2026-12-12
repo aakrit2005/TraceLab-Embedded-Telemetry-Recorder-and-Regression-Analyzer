@@ -57,3 +57,20 @@ Runs were sequential on a quiet nine-vCPU Linux VM. Linux `/proc/self/stat` and 
 Seed 42 controls jitter and window selection. Each 10 ms emission contains 25 unpadded lines. Jitter splits it into blocks of 1–512 bytes. Delivery rate can vary while device ticks stay 400 µs apart. The 1,600 µs per-stream grid fits 626 values within the one-second batch limit. Both queues hold 64 items. Chunks are 1 MiB uncompressed, with dirty flushes every 250 ms and data sync every 1,000 ms.
 
 Run `cargo run --locked --release -p tracelab-bench -- text --seconds 60` from the repository root. Add `--block-jitter` for split blocks or use `--seconds 1800` for the long run.
+
+## 0b.2 — Interrupted recordings
+
+**12 December 2026 · [964ce7353f13](https://github.com/aakrit2005/Tracelab/commit/964ce7353f13112fec30b29cfe4dc6c183789b8f) · [Matrix, per-stream losses and decision](recovery.md)**
+
+**Row 1 applies.** Rust and Python matched all 216 expected prefixes across uncompressed, LZ4 and Zstandard recordings. Rewrite the verified prefix with Rust. Keep the 5–10 day recovery contingency unused. Every rewrite passed a strict scan.
+
+| Scenario | Trials | Median ms | p95 ms | Worst ms | Worst samples | Above 500 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Direct 1×](kill-direct-964ce7353f13.json) | 30 | 100 | 300 | 300 | 3,750 | 0 |
+| [Text](kill-text-964ce7353f13.json) | 30 | 0 | 1,001.6 | 1,001.6 | 626 | 8 |
+| [Low rate](kill-low-964ce7353f13.json) | 30 | 100 | 210 | 220 | 22 | 0 |
+| [Before flush](kill-before-flush-964ce7353f13.json) | 5 | 300 | 300 | 300 | 3,750 | 0 |
+| [After flush](kill-after-flush-964ce7353f13.json) | 5 | 0 | 100 | 100 | 1,250 | 0 |
+| [Mid-batch](kill-mid-batch-964ce7353f13.json) | 5 | 200 | 300 | 300 | 3,750 | 0 |
+
+The first three rows are seeded SIGKILL trials. The remaining rows are direct-capture aborts. Loss is the largest per-stream loss of accepted samples in each trial. **Text missed the 500 ms goal by 501.6 ms** in eight trials. The [timing profile](profiles/text-flush-964ce7353f13.json) shows the unflushed 626-sample batch in each miss. Process termination does not test power loss.
