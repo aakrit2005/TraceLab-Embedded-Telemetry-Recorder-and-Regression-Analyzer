@@ -4,73 +4,73 @@ mcap.reader.make_reader with validate_crcs=True, iter_messages(log_time_order=Fa
 mcap.stream_reader.StreamReader with validate_crcs=True, sequential pass
 Both readers ran directly on the files without TraceLab.
 
-baseline.mcap    1646 bytes
-SHA-256 0b913a4087f40615ff14e2a2e571fbc3e6ac1a789edd28069438dff486bc2eef
+baseline.mcap    1638 bytes
+SHA-256 3cb74693f605c83184de53484b9b7fa6cab14462a0f0ad1ec082ca8ce858884c
 profile tracelab/v1   library tracelab-core 0.1.0
 channel 1 tracelab/events json schema_id 0
 channel 2 tracelab/session json schema_id 0
 messages 7   session 1   events 6   chunks 2   compression none
-chunk offset 55   message index offsets by channel {1: 721, 2: 800}
-chunk offset 831   message index offsets by channel {1: 1131}
+chunk offset 55   message index offsets by channel {1: 713, 2: 792}
+chunk offset 823   message index offsets by channel {1: 1123}
 Indexed and sequential message reads agree. Log time equals publish time.
 sequence  channel  log_time_ns   payload
        0        2            0   {"source":"simulator seed=42 faults="}
-       1        1   1100000000   {"t":"raw","seq":0,"tick_us":0,"host_us":1100000,"kind":"Boot"}
-       2        1   1100000000   {"t":"raw","seq":1,"tick_us":800000,"host_us":1100000,"kind":"SensorReady"}
-       3        1   1100000000   {"t":"raw","seq":2,"tick_us":900000,"host_us":1100000,"kind":{"Reading":{"id":1,"celsius":27.09}}}
-       4        1   1100000000   {"t":"raw","seq":3,"tick_us":1000000,"host_us":1100000,"kind":{"Reading":{"id":2,"celsius":28.09}}}
+       1        1            0   {"t":"raw","seq":0,"tick_us":0,"host_us":0,"kind":"Boot"}
+       2        1    800000000   {"t":"raw","seq":1,"tick_us":800000,"host_us":800000,"kind":"SensorReady"}
+       3        1    900000000   {"t":"raw","seq":2,"tick_us":900000,"host_us":900000,"kind":{"Reading":{"id":1,"celsius":27.09}}}
+       4        1   1000000000   {"t":"raw","seq":3,"tick_us":1000000,"host_us":1000000,"kind":{"Reading":{"id":2,"celsius":28.09}}}
        5        1   1100000000   {"t":"raw","seq":4,"tick_us":1100000,"host_us":1100000,"kind":{"Reading":{"id":3,"celsius":28.0}}}
        6        1   1500000000   {"t":"raw","seq":null,"tick_us":null,"host_us":1500000,"kind":{"CaptureStatus":"Complete"}}
 
-delayed.mcap    1666 bytes
-SHA-256 add9f82ec0688d89081501ae7caad669152bf2b105ce8fa8bd951503dc3e9c6c
+delayed.mcap    1659 bytes
+SHA-256 963e9e2079d50f5ea2825988748b0c90a17197e9b18edcd7acd4d4e87d33f154
 profile tracelab/v1   library tracelab-core 0.1.0
 channel 1 tracelab/events json schema_id 0
 channel 2 tracelab/session json schema_id 0
 messages 7   session 1   events 6   chunks 2   compression none
-chunk offset 55   message index offsets by channel {1: 741, 2: 820}
-chunk offset 851   message index offsets by channel {1: 1151}
+chunk offset 55   message index offsets by channel {1: 734, 2: 813}
+chunk offset 844   message index offsets by channel {1: 1144}
 Indexed and sequential message reads agree. Log time equals publish time.
 sequence  channel  log_time_ns   payload
        0        2            0   {"source":"simulator seed=42 faults=startup_delay=120ms"}
-       1        1   1220000000   {"t":"raw","seq":0,"tick_us":0,"host_us":1220000,"kind":"Boot"}
-       2        1   1220000000   {"t":"raw","seq":1,"tick_us":920000,"host_us":1220000,"kind":"SensorReady"}
-       3        1   1220000000   {"t":"raw","seq":2,"tick_us":1020000,"host_us":1220000,"kind":{"Reading":{"id":1,"celsius":27.09}}}
-       4        1   1220000000   {"t":"raw","seq":3,"tick_us":1120000,"host_us":1220000,"kind":{"Reading":{"id":2,"celsius":28.09}}}
+       1        1            0   {"t":"raw","seq":0,"tick_us":0,"host_us":0,"kind":"Boot"}
+       2        1    920000000   {"t":"raw","seq":1,"tick_us":920000,"host_us":920000,"kind":"SensorReady"}
+       3        1   1020000000   {"t":"raw","seq":2,"tick_us":1020000,"host_us":1020000,"kind":{"Reading":{"id":1,"celsius":27.09}}}
+       4        1   1120000000   {"t":"raw","seq":3,"tick_us":1120000,"host_us":1120000,"kind":{"Reading":{"id":2,"celsius":28.09}}}
        5        1   1220000000   {"t":"raw","seq":4,"tick_us":1220000,"host_us":1220000,"kind":{"Reading":{"id":3,"celsius":28.0}}}
        6        1   1500000000   {"t":"raw","seq":null,"tick_us":null,"host_us":1500000,"kind":{"CaptureStatus":"Complete"}}
 
-candidate.mcap    1667 bytes
-SHA-256 a9f9b2402c095ede82a72a98402be2834550b8be7c217ae22a92c47c4a7869cf
+candidate.mcap    1660 bytes
+SHA-256 34ec0d842fbfea388c5cecec324f706892f0dfb40e57340f8d8ed09fd11cce12
 profile tracelab/v1   library tracelab-core 0.1.0
 channel 1 tracelab/events json schema_id 0
 channel 2 tracelab/session json schema_id 0
 messages 7   session 1   events 6   chunks 2   compression none
-chunk offset 55   message index offsets by channel {1: 628, 2: 691}
-chunk offset 722   message index offsets by channel {1: 1136}
+chunk offset 55   message index offsets by channel {1: 621, 2: 684}
+chunk offset 715   message index offsets by channel {1: 1129}
 Indexed and sequential message reads agree. Log time equals publish time.
 sequence  channel  log_time_ns   payload
        0        2            0   {"source":"simulator seed=42 faults=startup_delay=120ms,timeout@reading2"}
-       1        1   1220000000   {"t":"raw","seq":0,"tick_us":0,"host_us":1220000,"kind":"Boot"}
-       2        1   1220000000   {"t":"raw","seq":1,"tick_us":920000,"host_us":1220000,"kind":"SensorReady"}
-       3        1   1220000000   {"t":"raw","seq":2,"tick_us":1020000,"host_us":1220000,"kind":{"Reading":{"id":1,"celsius":27.09}}}
-       4        1   1220000000   {"t":"raw","seq":3,"tick_us":1120000,"host_us":1220000,"kind":{"Timeout":{"id":2}}}
+       1        1            0   {"t":"raw","seq":0,"tick_us":0,"host_us":0,"kind":"Boot"}
+       2        1    920000000   {"t":"raw","seq":1,"tick_us":920000,"host_us":920000,"kind":"SensorReady"}
+       3        1   1020000000   {"t":"raw","seq":2,"tick_us":1020000,"host_us":1020000,"kind":{"Reading":{"id":1,"celsius":27.09}}}
+       4        1   1120000000   {"t":"raw","seq":3,"tick_us":1120000,"host_us":1120000,"kind":{"Timeout":{"id":2}}}
        5        1   1220000000   {"t":"raw","seq":4,"tick_us":1220000,"host_us":1220000,"kind":{"Reading":{"id":3,"celsius":28.0}}}
        6        1   1500000000   {"t":"raw","seq":null,"tick_us":null,"host_us":1500000,"kind":{"CaptureStatus":"Complete"}}
 
-interrupted.mcap    1406 bytes
-SHA-256 ecb2a584dd51b126a1d1b1178ffce3bccc70e8c76f21cad9299701ca3c68e45b
+interrupted.mcap    1399 bytes
+SHA-256 6476f334c5ec98e84e6ac38eb89a20ba30ae8f97a317e7c4f0d16eca4931883d
 profile tracelab/v1   library tracelab-core 0.1.0
 channel 1 tracelab/events json schema_id 0
 channel 2 tracelab/session json schema_id 0
 messages 5   session 1   events 4   chunks 2   compression none
-chunk offset 55   message index offsets by channel {1: 639, 2: 702}
-chunk offset 733   message index offsets by channel {1: 907}
+chunk offset 55   message index offsets by channel {1: 632, 2: 695}
+chunk offset 726   message index offsets by channel {1: 900}
 Indexed and sequential message reads agree. Log time equals publish time.
 sequence  channel  log_time_ns   payload
        0        2            0   {"source":"simulator seed=42 faults=startup_delay=120ms interrupted after reading 1"}
-       1        1   1020000000   {"t":"raw","seq":0,"tick_us":0,"host_us":1020000,"kind":"Boot"}
-       2        1   1020000000   {"t":"raw","seq":1,"tick_us":920000,"host_us":1020000,"kind":"SensorReady"}
+       1        1            0   {"t":"raw","seq":0,"tick_us":0,"host_us":0,"kind":"Boot"}
+       2        1    920000000   {"t":"raw","seq":1,"tick_us":920000,"host_us":920000,"kind":"SensorReady"}
        3        1   1020000000   {"t":"raw","seq":2,"tick_us":1020000,"host_us":1020000,"kind":{"Reading":{"id":1,"celsius":27.09}}}
        4        1   1020000000   {"t":"raw","seq":null,"tick_us":null,"host_us":1020000,"kind":{"CaptureStatus":"Interrupted"}}
 

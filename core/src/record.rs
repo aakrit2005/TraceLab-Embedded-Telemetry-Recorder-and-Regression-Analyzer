@@ -40,7 +40,16 @@ pub fn write_recording(path: &Path, parsed: &Parsed, session: &Session) -> Resul
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(".tmp");
     // Only remove a temporary file we created ourselves.
-    let file = File::create_new(&tmp)?;
+    let file = File::create_new(&tmp).map_err(|e| match e.kind() {
+        ErrorKind::AlreadyExists => Error::new(
+            e.kind(),
+            format!(
+                "stale temporary file {} exists. Remove it before retrying.",
+                tmp.to_string_lossy()
+            ),
+        ),
+        _ => e,
+    })?;
     let result = (|| {
         let events = parsed.raws.len() + parsed.diagnostics.len();
         if events + usize::from(parsed.dropped_diagnostics > 0) > MAX_EVENTS {

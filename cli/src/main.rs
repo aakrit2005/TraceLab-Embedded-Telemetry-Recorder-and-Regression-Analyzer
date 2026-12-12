@@ -1,13 +1,13 @@
 use clap::{value_parser, Arg, ArgAction, ArgMatches, Command};
 use serde_json::json;
 use std::io::ErrorKind;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use tracelab_core::record::{
     read_recording, read_window, read_with_library, write_recording, Session, PROFILE,
 };
 use tracelab_core::{
-    chunk, compare_parsed, inconclusive, parse, simulate, Fault, Kind, Report, Scenario, Verdict,
+    compare_parsed, inconclusive, parse, simulate, Fault, Kind, Report, Scenario, Verdict,
 };
 
 fn fail(code: u8, error: impl std::fmt::Display) -> ExitCode {
@@ -123,8 +123,11 @@ fn run_simulator(args: &ArgMatches) -> ExitCode {
         Ok(sim) => sim,
         Err(e) => return fail(64, e),
     };
-    let blocks = chunk(&sim, 4096);
-    let input: Vec<_> = blocks.iter().map(|(t, b)| (*t, b.as_slice())).collect();
+    let input: Vec<_> = sim
+        .lines
+        .iter()
+        .map(|(t, line)| (*t, line.as_bytes()))
+        .collect();
     let parsed = parse(&input, sim.end_us);
     let faults = args
         .get_raw("fault")
@@ -146,13 +149,13 @@ fn run_simulator(args: &ArgMatches) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn read_error(e: std::io::Error) -> ExitCode {
-    let code = if e.kind() == ErrorKind::NotFound {
-        66
-    } else {
-        65
-    };
-    fail(code, e)
+fn read_error_code(path: &Path, error: &std::io::Error) -> u8 {
+    match error.kind() {
+        ErrorKind::NotFound => 66,
+        // Opening a directory can return PermissionDenied on Windows.
+        ErrorKind::PermissionDenied if !path.is_dir() => 66,
+        _ => 65,
+    }
 }
 
 fn seek(args: &ArgMatches) -> ExitCode {
@@ -164,7 +167,7 @@ fn seek(args: &ArgMatches) -> ExitCode {
     }
     let (session, p) = match read_window(path, start, end) {
         Ok(data) => data,
-        Err(e) => return read_error(e),
+        Err(e) => return fail(read_error_code(path, &e), e),
     };
     let diagnostics: Vec<_> = p
         .diagnostics
@@ -185,7 +188,7 @@ fn inspect(args: &ArgMatches) -> ExitCode {
     let path = args.get_one::<PathBuf>("PATH").unwrap();
     let (library, session, p) = match read_with_library(path) {
         Ok(data) => data,
-        Err(e) => return read_error(e),
+        Err(e) => return fail(read_error_code(path, &e), e),
     };
     let mut counts = std::collections::BTreeMap::new();
     for raw in &p.raws {
@@ -222,10 +225,11 @@ fn inspect(args: &ArgMatches) -> ExitCode {
 }
 
 fn compare(args: &ArgMatches) -> ExitCode {
-    let a = read_recording(args.get_one::<PathBuf>("BASELINE").unwrap());
-    let b = read_recording(args.get_one::<PathBuf>("CANDIDATE").unwrap());
-    match (a, b) {
-        (Err(e), _) | (_, Err(e)) if e.kind() == ErrorKind::NotFound => fail(66, e),
+    let a = args.get_one::<PathBuf>("BASELINE").unwrap();
+    let b = args.get_one::<PathBuf>("CANDIDATE").unwrap();
+    match (read_recording(a), read_recording(b)) {
+        (Err(e), _) if read_error_code(a, &e) == 66 => fail(66, e),
+        (_, Err(e)) if read_error_code(b, &e) == 66 => fail(66, e),
         (Err(e), _) => dispatch(inconclusive(format!("baseline recording: {e}"))),
         (_, Err(e)) => dispatch(inconclusive(format!("candidate recording: {e}"))),
         (Ok((_, a)), Ok((_, b))) => dispatch(compare_parsed(&a, &b)),

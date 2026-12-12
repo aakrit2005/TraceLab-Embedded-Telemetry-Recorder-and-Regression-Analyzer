@@ -1,54 +1,53 @@
-TraceLab 0a   /   12 December 2026   /   39a45ff1724d0015a0d408e6a18f8a58d4d736fd
-Clean workspace. DISPLAY and WAYLAND_DISPLAY unset. Cargo used its offline cache.
-Absolute checkout paths use $WORKSPACE. Replay commands show the executable name without its path.
+TraceLab 0a fix-up   /   12 December 2026
+Clean build from the locked dependencies. Absolute checkout paths use $WORKSPACE.
+Replay commands show the executable name without its path.
 $ rustc --version
-rustc 1.100.1 (20ddd0171 2026-11-25)
+rustc 1.88.0 (6b00bc388 2025-06-23)
 $ cargo --version
-cargo 1.100.1 (3acc79c0c 2026-11-05)
+cargo 1.88.0 (873a06493 2025-05-10)
 
-$ cargo test
-     Locking 56 packages to highest compatible versions
+$ cargo test --locked
    Compiling proc-macro2 v1.0.107
    Compiling quote v1.0.47
    Compiling unicode-ident v1.0.27
    Compiling libc v0.2.191
-   Compiling ident_case v1.0.1
    Compiling fnv v1.0.7
+   Compiling ident_case v1.0.1
    Compiling cfg-if v1.0.5
    Compiling binrw_derive v0.15.2
    Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
    Compiling either v1.19.0
+   Compiling paste v1.0.15
    Compiling crc32fast v1.5.6
    Compiling thiserror v2.0.21
-   Compiling zmij v1.0.23
-   Compiling paste v1.0.15
    Compiling binrw v0.15.2
    Compiling owo-colors v4.4.2
-   Compiling serde v1.0.230
-   Compiling bytemuck v1.25.2
    Compiling array-init v2.1.0
+   Compiling serde v1.0.230
    Compiling serde_json v1.0.157
+   Compiling bytemuck v1.25.2
+   Compiling itoa v1.0.19
    Compiling static_assertions v1.1.0
    Compiling memchr v2.8.4
    Compiling bimap v0.6.3
-   Compiling rand_core v0.10.1
    Compiling log v0.4.35
+   Compiling rand_core v0.10.1
    Compiling byteorder v1.5.1
-   Compiling itoa v1.0.19
    Compiling cpufeatures v0.3.2
    Compiling autocfg v1.5.1
    Compiling getrandom v0.4.4
    Compiling syn v2.0.119
    Compiling syn v3.0.10
-   Compiling anstyle v1.0.15
    Compiling clap_lex v1.1.2
-   Compiling num-traits v0.2.19
+   Compiling anstyle v1.0.15
    Compiling chacha20 v0.10.2
+   Compiling num-traits v0.2.19
    Compiling clap_builder v4.6.10
    Compiling rand_xorshift v0.5.0
+   Compiling regex-syntax v0.8.12
    Compiling unarray v0.1.4
    Compiling core_detect v1.0.0
-   Compiling regex-syntax v0.8.12
    Compiling bitflags v2.13.2
    Compiling num_cpus v1.17.0
    Compiling rand v0.10.5
@@ -64,8 +63,8 @@ $ cargo test
    Compiling mcap v0.26.0
    Compiling tracelab-core v0.1.0 ($WORKSPACE/core)
    Compiling tracelab v0.1.0 ($WORKSPACE/cli)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.14s
-     Running tests/cases.rs (target/debug/build/tracelab/42868e367af3c341/out/cases-42868e367af3c341)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.13s
+     Running tests/cases.rs (target/debug/deps/cases-d4a11b547a6073c9)
 no input (exit 64) ... ok
 delay (exit 0) ... ok
 wrap (exit 0) ... ok
@@ -101,79 +100,82 @@ deadline (exit 1) ... ok
 deadline+1 (exit 1) ... ok
 still-waiting-for-3 (exit 2) ... ok
 extra (exit 1) ... ok
-     Running tests/files.rs (target/debug/build/tracelab/73fcf147a0aa0a8d/out/files-73fcf147a0aa0a8d)
+     Running tests/files.rs (target/debug/deps/files-b9be70b386ec14e7)
 
-running 1 test
+running 5 tests
+test simulated_baseline_uses_scheduled_times ... ok
+test permission_denied_exits_66 ... ok
+test missing_input_exits_66 ... ok
+test invalid_recordings_and_directories_are_inconclusive ... ok
 test demo_from_files ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
 
-     Running unittests src/lib.rs (target/debug/build/tracelab-core/c211d1c7d29712a6/out/tracelab_core-c211d1c7d29712a6)
+     Running unittests src/lib.rs (target/debug/deps/tracelab_core-c95acf101ebb8a4b)
 
 running 36 tests
-test clock::tests::jitter_is_inclusive_when_tick_and_sequence_wrap_together ... ok
 test clock::tests::empty_single_and_consecutive_boots ... ok
 test clock::tests::missed_wrap_uses_host_minus_device_delta ... ok
+test clock::tests::jitter_is_inclusive_when_tick_and_sequence_wrap_together ... ok
 test clock::tests::sequence_gap_takes_precedence_over_tick_drop ... ok
-test clock::tests::sequence_wrap_and_restart_use_the_previous_device_message ... ok
 test clock::tests::wrap_adds_exactly_ten_microseconds ... ok
 test clock::tests::zero_delta_and_extreme_host_times ... ok
+test clock::tests::sequence_wrap_and_restart_use_the_previous_device_message ... ok
 test parser::tests::capture_end_adds_only_the_host_gap ... ok
-test parser::tests::bad_fields_do_not_escape_or_hide_the_next_message ... ok
-test parser::tests::empty_input_and_backwards_host_times ... ok
-test parser::tests::diagnostic_limit_and_dropped_only_evidence ... ok
 test parser::tests::celsius_requires_digits_on_both_sides_of_a_decimal_point ... ok
-test sim::tests::block_time_follows_the_last_byte_across_lines ... ok
-test sim::tests::invalid_faults_are_rejected ... ok
-test tests::boots_before_ready_cannot_be_aligned ... ok
-test tests::deadlines_at_and_beyond_i64_max ... ok
-test sim::tests::seed_repeats_and_faults_preserve_other_values ... ok
-test tests::decimal_boundary_is_inclusive ... ok
+test parser::tests::empty_input_and_backwards_host_times ... ok
 test parser::tests::line_completion_and_recovery ... ok
-test tests::latest_complete_controls_silence_regardless_of_event_order ... ok
-test tests::inclusive_limits_in_both_directions ... ok
+test sim::tests::block_time_follows_the_last_byte_across_lines ... ok
+test parser::tests::diagnostic_limit_and_dropped_only_evidence ... ok
+test sim::tests::invalid_faults_are_rejected ... ok
+test parser::tests::bad_fields_do_not_escape_or_hide_the_next_message ... ok
+test tests::deadlines_at_and_beyond_i64_max ... ok
 test tests::extra_id_does_not_cover_a_missing_outcome ... ok
+test tests::decimal_boundary_is_inclusive ... ok
+test tests::boots_before_ready_cannot_be_aligned ... ok
+test sim::tests::seed_repeats_and_faults_preserve_other_values ... ok
+test tests::inadequate_evidence_suppresses_all_findings ... ok
+test tests::latest_complete_controls_silence_regardless_of_event_order ... ok
 test tests::match_by_id_and_order_by_aligned_time ... ok
 test tests::only_the_first_eligible_reading_matches ... ok
-test tests::restart_keeps_overdue_readings_and_stops_matching ... ok
 test tests::restart_respects_the_inclusive_missing_deadline_and_capture_status ... ok
-test tests::inadequate_evidence_suppresses_all_findings ... ok
+test tests::inclusive_limits_in_both_directions ... ok
+test tests::restart_keeps_overdue_readings_and_stops_matching ... ok
 test parser::tests::length_limit_excludes_the_terminator ... ok
-test tests::self_compare_passes ... ok
 test tests::starting_tick_does_not_change_resolution ... ok
 test tests::uniform_shift_only_affects_startup ... ok
+test tests::self_compare_passes ... ok
 test tests::ten_thousand_events_preserve_every_extra ... ok
 test parser::tests::interleaved_garbage_preserves_messages ... ok
 test parser::tests::arbitrary_cuts_preserve_messages ... ok
 test tests::sweep_decimal_value_limit ... ok
 test parser::tests::diagnostic_cap_counts_every_rejected_line ... ok
 
-test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.91s
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.86s
 
-     Running tests/recordings.rs (target/debug/build/tracelab-core/8a0631e5bef4acda/out/recordings-8a0631e5bef4acda)
+     Running tests/recordings.rs (target/debug/deps/recordings-f58fa5e66fbb8958)
 
-running 9 tests
+running 10 tests
+test stale_temporary_file_is_named_and_preserved ... ok
 test unwritable_directory ... ok
 test rejects_invalid_paths_and_sizes ... ok
-test write_errors_preserve_targets_and_clean_up ... ok
 test window_preserves_diagnostics_at_their_relative_positions ... ok
+test write_errors_preserve_targets_and_clean_up ... ok
 test rejects_wrong_profile_order_channels_and_json ... ok
 test reads_across_blocks_and_rejects_bytes_after_end_magic ... ok
 test windows_keep_file_order_and_skip_unrelated_chunks ... ok
 test recordings_preserve_arrival_order_and_evidence ... ok
 test all_prefixes_and_single_byte_mutations ... ok
 
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.40s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.43s
 
    Doc-tests tracelab_core
 
 running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-[exit 0]
 
-Before storage   /   compare_parsed on seed 42, chunk size 4096 bytes
-Reports were captured in memory before any of these files were written.
+Before storage   /   compare_parsed on seed 42, one block per scheduled line
 delayed {"verdict":"Pass","reason":null,"startup_delta_ms":120,"matched_ids":[1,2,3],"findings":[],"first_divergence":null}
 candidate {"verdict":"Regression","reason":null,"startup_delta_ms":120,"matched_ids":[1,3],"findings":[{"aligned_ms":200,"baseline_ms":1000,"candidate_ms":1120,"kind":"Timeout","reading_id":2}],"first_divergence":{"aligned_ms":200,"baseline_ms":1000,"candidate_ms":1120,"kind":"Timeout","reading_id":2}}
 interrupted {"verdict":"Inconclusive","reason":"candidate capture interrupted","startup_delta_ms":null,"matched_ids":[],"findings":[],"first_divergence":null}
@@ -183,32 +185,43 @@ After storage   /   each command starts a separate process
 $ tracelab compare baseline.mcap delayed.mcap
 {"verdict":"Pass","reason":null,"startup_delta_ms":120,"matched_ids":[1,2,3],"findings":[],"first_divergence":null}
 [exit 0]
-OK   The full report matches the pre-storage JSON byte for byte and agrees with the delayed/4096 harness case.
+OK   The full report matches the pre-storage JSON byte for byte and agrees with the delayed/1 harness case.
 
 $ tracelab compare baseline.mcap candidate.mcap
 {"verdict":"Regression","reason":null,"startup_delta_ms":120,"matched_ids":[1,3],"findings":[{"aligned_ms":200,"baseline_ms":1000,"candidate_ms":1120,"kind":"Timeout","reading_id":2}],"first_divergence":{"aligned_ms":200,"baseline_ms":1000,"candidate_ms":1120,"kind":"Timeout","reading_id":2}}
 [exit 1]
-OK   The full report matches the pre-storage JSON byte for byte and agrees with the candidate/4096 harness case.
+OK   The full report matches the pre-storage JSON byte for byte and agrees with the candidate/1 harness case.
 
 $ tracelab compare baseline.mcap interrupted.mcap
 {"verdict":"Inconclusive","reason":"candidate capture interrupted","startup_delta_ms":null,"matched_ids":[],"findings":[],"first_divergence":null}
 [exit 2]
 OK   The full report matches the pre-storage JSON byte for byte and agrees with the interrupted harness case.
 
-Indexed window   /   independent payload check
-$ tracelab seek candidate.mcap --start-us 1220000 --end-us 1500000
-{"diagnostics":[],"dropped_diagnostics":0,"raws":[{"host_us":1220000,"kind":"Boot","seq":0,"tick_us":0},{"host_us":1220000,"kind":"SensorReady","seq":1,"tick_us":920000},{"host_us":1220000,"kind":{"Reading":{"celsius":27.09,"id":1}},"seq":2,"tick_us":1020000},{"host_us":1220000,"kind":{"Timeout":{"id":2}},"seq":3,"tick_us":1120000},{"host_us":1220000,"kind":{"Reading":{"celsius":28.0,"id":3}},"seq":4,"tick_us":1220000}],"session":{"source":"simulator seed=42 faults=startup_delay=120ms,timeout@reading2"}}
+Indexed windows   /   independent payload checks
+$ tracelab seek baseline.mcap --start-us 900000 --end-us 1000000
+{"diagnostics":[],"dropped_diagnostics":0,"raws":[{"host_us":900000,"kind":{"Reading":{"celsius":27.09,"id":1}},"seq":2,"tick_us":900000}],"session":{"source":"simulator seed=42 faults="}}
 [exit 0]
-OK   All five device messages match the independent read in file order. The end bound excludes Complete.
+OK   The selected events match the independent read in file order.
+
+$ tracelab seek baseline.mcap --start-us 0 --end-us 800001
+{"diagnostics":[],"dropped_diagnostics":0,"raws":[{"host_us":0,"kind":"Boot","seq":0,"tick_us":0},{"host_us":800000,"kind":"SensorReady","seq":1,"tick_us":800000}],"session":{"source":"simulator seed=42 faults="}}
+[exit 0]
+OK   The selected events match the independent read in file order.
+
+$ tracelab seek candidate.mcap --start-us 0 --end-us 1500000
+{"diagnostics":[],"dropped_diagnostics":0,"raws":[{"host_us":0,"kind":"Boot","seq":0,"tick_us":0},{"host_us":920000,"kind":"SensorReady","seq":1,"tick_us":920000},{"host_us":1020000,"kind":{"Reading":{"celsius":27.09,"id":1}},"seq":2,"tick_us":1020000},{"host_us":1120000,"kind":{"Timeout":{"id":2}},"seq":3,"tick_us":1120000},{"host_us":1220000,"kind":{"Reading":{"celsius":28.0,"id":3}},"seq":4,"tick_us":1220000}],"session":{"source":"simulator seed=42 faults=startup_delay=120ms,timeout@reading2"}}
+[exit 0]
+OK   The selected events match the independent read in file order.
 
 Additional controls   /   silence and physical truncation
 $ tracelab simulate --seed 42 --fault silence@reading2 --out silent.mcap
 {"events":4,"recording":"silent.mcap"}
+[exit 0]
 $ tracelab compare baseline.mcap silent.mcap
 {"verdict":"Regression","reason":null,"startup_delta_ms":0,"matched_ids":[1],"findings":[{"aligned_ms":200,"baseline_ms":1000,"candidate_ms":null,"kind":"Missing","reading_id":2},{"aligned_ms":300,"baseline_ms":1100,"candidate_ms":null,"kind":"Missing","reading_id":3}],"first_divergence":{"aligned_ms":200,"baseline_ms":1000,"candidate_ms":null,"kind":"Missing","reading_id":2}}
 [exit 1]
-OK   Silence produced two missing readings. The in-memory report is identical.
-$ head -c 833 candidate.mcap > half.mcap
+OK   The full report matches the pre-storage JSON byte for byte and agrees with the silent/1 harness case.
+$ head -c 830 candidate.mcap > half.mcap
 $ tracelab inspect half.mcap
 stderr> MCAP file ended in the middle of a record
 [exit 65]

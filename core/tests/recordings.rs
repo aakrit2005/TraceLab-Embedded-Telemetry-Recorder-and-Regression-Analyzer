@@ -173,8 +173,20 @@ fn write_errors_preserve_targets_and_clean_up() {
     p.raws[1].host_us = u64::MAX;
     assert!(write_recording(&path, &p, &session()).is_err());
     assert!(!path.exists() && !tmp.exists());
+}
+
+#[test]
+fn stale_temporary_file_is_named_and_preserved() {
+    let dir = Temp::new("stale");
+    let path = dir.0.join("out.mcap");
+    let tmp = dir.0.join("out.mcap.tmp");
     fs::write(&tmp, b"not ours").unwrap();
-    assert!(write_recording(&path, &p, &session()).is_err());
+    let err = write_recording(&path, &capture(vec![]), &session()).unwrap_err();
+    assert_eq!(err.kind(), std::io::ErrorKind::AlreadyExists);
+    assert!(err
+        .to_string()
+        .contains(&format!("stale temporary file {}", tmp.display())));
+    assert!(!path.exists());
     assert_eq!(fs::read(&tmp).unwrap(), b"not ours");
 }
 
