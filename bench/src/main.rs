@@ -1,5 +1,6 @@
 mod kill;
 mod linux;
+mod matrix;
 mod recovery;
 mod text;
 
@@ -142,6 +143,7 @@ fn measure(run: &Run, path: &Path, report: &mut Value) -> io::Result<bool> {
     let mut error = None;
     let seconds = run.seconds;
     let (stop, rx) = mpsc::channel();
+    let ticks = linux::cpu_ticks()?;
     let start = Instant::now();
     let monitor = thread::spawn(move || linux::monitor(start, rx, hz as f64, seconds));
     if let Some(input) = run.text {
@@ -184,6 +186,11 @@ fn measure(run: &Run, path: &Path, report: &mut Value) -> io::Result<bool> {
         .map_err(|_| io::Error::other("monitor panicked"))?;
     let stats = capture.finish(worker)?;
     let finished = start.elapsed();
+    let cpu_finish = (linux::cpu_ticks()? - ticks) as f64 / hz as f64;
+    report["cpu_s_through_finish"] = json!(cpu_finish);
+    if generated.samples > 0 {
+        report["cpu_s_per_million"] = json!(cpu_finish * 1e6 / generated.samples as f64);
+    }
     report["stats"] = json!(stats);
     report["generated"] = generated.report();
     report["max_lateness_us"] = json!(late.as_micros());
@@ -320,6 +327,22 @@ fn execute() -> io::Result<bool> {
         )
         .subcommand(Command::new("recover-matrix"))
         .subcommand(Command::new("kill-run"))
+        .subcommand(Command::new("matrix"))
+        .subcommand(
+            Command::new("seek")
+                .arg(
+                    Arg::new("file")
+                        .required(true)
+                        .value_parser(value_parser!(PathBuf)),
+                )
+                .arg(number("windows").default_value("100"))
+                .arg(
+                    Arg::new("seed")
+                        .long("seed")
+                        .value_parser(value_parser!(u64))
+                        .default_value("42"),
+                ),
+        )
         .subcommand(
             Command::new("kill-child")
                 .hide(true)
@@ -333,12 +356,25 @@ fn execute() -> io::Result<bool> {
                         .required(true)
                         .value_parser(value_parser!(PathBuf)),
                 )
+                .arg(Arg::new("capture").long("capture"))
                 .arg(Arg::new("die-at").long("die-at")),
         )
         .get_matches();
     let (cmd, args) = args.subcommand().unwrap();
     let path = |key| args.get_one::<PathBuf>(key).unwrap().as_path();
+    let number = |name| *args.get_one::<u64>(name).unwrap();
     match cmd {
+        "matrix" => return matrix::run(),
+        "seek" => {
+            return matrix::seek(
+                path("file"),
+                number("windows"),
+                number("seed"),
+                "seek",
+                None,
+            )
+            .map(|_| true)
+        }
         "recover" => {
             println!("{}", recovery::recover(path("src"), path("dst"))?);
             return Ok(true);
@@ -350,11 +386,11 @@ fn execute() -> io::Result<bool> {
                 args.get_one::<String>("scenario").unwrap(),
                 path("out"),
                 args.get_one::<String>("die-at"),
+                args.get_one::<String>("capture"),
             )
         }
         _ => {}
     }
-    let number = |name| *args.get_one::<u64>(name).unwrap();
     let mut run = Run {
         seconds: number("seconds"),
         mode: cmd.into(),
@@ -363,6 +399,7 @@ fn execute() -> io::Result<bool> {
         text: None,
         capture: Options {
             chunk_size: number("chunk-size"),
+            compression: tracelab_core::samples::Compression::None,
             flush_ms: number("flush-ms"),
             sync_ms: 1000,
             queue_batches: 64,

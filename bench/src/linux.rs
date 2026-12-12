@@ -87,21 +87,7 @@ pub fn monitor(
         let rss_kib = field(&rss, "Rss")
             .and_then(|s| s.split_whitespace().next()?.parse().ok())
             .ok_or_else(|| io::Error::other("invalid RSS"))?;
-        let stat = fs::read_to_string("/proc/self/stat")?;
-        // Fields 14 and 15, after the closing parenthesis of the process name.
-        let mut fields = stat
-            .rsplit_once(") ")
-            .ok_or_else(|| io::Error::other("invalid stat"))?
-            .1
-            .split_whitespace()
-            .skip(11);
-        let mut ticks = || {
-            fields
-                .next()
-                .and_then(|s| s.parse::<u64>().ok())
-                .ok_or_else(|| io::Error::other("invalid CPU ticks"))
-        };
-        let total = ticks()? + ticks()?;
+        let total = cpu_ticks()?;
         let cpu_percent =
             previous.map(|(last, n)| 100.0 * (total - n) as f64 / hz / (elapsed - last));
         previous = Some((elapsed, total));
@@ -127,4 +113,22 @@ pub fn cpu_seconds(points: &[Point]) -> f64 {
         .windows(2)
         .map(|p| (p[1].elapsed_s - p[0].elapsed_s) * p[1].cpu_percent.unwrap_or(0.0) / 100.0)
         .sum()
+}
+
+pub fn cpu_ticks() -> io::Result<u64> {
+    let stat = fs::read_to_string("/proc/self/stat")?;
+    // Fields 14 and 15, after the closing parenthesis of the process name.
+    let mut fields = stat
+        .rsplit_once(") ")
+        .ok_or_else(|| io::Error::other("invalid stat"))?
+        .1
+        .split_whitespace()
+        .skip(11);
+    let mut ticks = || {
+        fields
+            .next()
+            .and_then(|s| s.parse::<u64>().ok())
+            .ok_or_else(|| io::Error::other("invalid CPU ticks"))
+    };
+    Ok(ticks()? + ticks()?)
 }

@@ -1,9 +1,10 @@
 //! Single producer, bounded queue, one writer thread.
+pub use crate::samples::Compression;
 use crate::{
     record::Session,
     samples::{Batch, SampleWriter},
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{
     io,
     path::Path,
@@ -16,12 +17,26 @@ use std::{
     time::{Duration, Instant},
 };
 
-#[derive(Clone, Copy, Serialize)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 pub struct Options {
     pub chunk_size: u64,
+    pub compression: Compression,
     pub flush_ms: u64,
     pub sync_ms: u64,
     pub queue_batches: usize,
+}
+
+impl Default for Options {
+    fn default() -> Self {
+        let sample = crate::samples::Options::default();
+        Self {
+            chunk_size: sample.chunk_size,
+            compression: sample.compression,
+            flush_ms: 250,
+            sync_ms: 1000,
+            queue_batches: 64,
+        }
+    }
 }
 
 #[derive(Default, Debug, Serialize)]
@@ -73,7 +88,14 @@ impl CaptureWriter {
                 "zero period or queue capacity",
             ));
         }
-        let mut writer = SampleWriter::create(path, session, options.chunk_size)?;
+        let mut writer = SampleWriter::create(
+            path,
+            session,
+            crate::samples::Options {
+                chunk_size: options.chunk_size,
+                compression: options.compression,
+            },
+        )?;
         let (tx, rx) = mpsc::sync_channel::<Batch>(options.queue_batches);
         let shared = Arc::new(Shared::default());
         let start = Instant::now();

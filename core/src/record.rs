@@ -71,6 +71,10 @@ impl Drop for TempFile {
 pub mod hooks {
     use super::*;
     use std::{io::Write, sync::OnceLock};
+    // Count actual indexed chunk visits, including the session chunk on every call.
+    thread_local! {
+        pub static INDEX: std::cell::Cell<(usize,u64)> = const {std::cell::Cell::new((0,0))};
+    }
     pub static WRITE: OnceLock<fn(&mut File, &[u8])> = OnceLock::new();
     pub static FLUSH: OnceLock<fn(bool)> = OnceLock::new();
 
@@ -116,7 +120,7 @@ impl Recording {
         path: &Path,
         session: &Session,
         chunk_size: u64,
-        samples: bool,
+        samples: Option<samples::Compression>,
     ) -> io::Result<Self> {
         refuse_overwrite(path)?;
         let mut tmp = path.as_os_str().to_owned();
@@ -136,13 +140,13 @@ impl Recording {
             path: tmp.into(),
             renamed: false,
         };
-        let sync_file = samples.then(|| file.try_clone()).transpose()?;
+        let sync_file = samples.is_some().then(|| file.try_clone()).transpose()?;
         #[cfg(feature = "bench-recovery")]
         let file = Output(file);
         let mut writer = mcap::WriteOptions::new()
             .profile(PROFILE)
             .library(LIBRARY)
-            .compression(None)
+            .compression(samples.unwrap_or(samples::Compression::None).codec()?)
             .chunk_size(Some(chunk_size))
             .create(file)
             .map_err(Error::other)?;
@@ -153,7 +157,7 @@ impl Recording {
             .add_channel(0, "tracelab/session", "json", &Default::default())
             .map_err(Error::other)?;
         assert_eq!((events_id, session_id), (1, 2));
-        if samples {
+        if samples.is_some() {
             let id = writer
                 .add_channel(0, "tracelab/samples", "json", &Default::default())
                 .map_err(Error::other)?;
@@ -230,7 +234,7 @@ pub fn write_recording(path: &Path, parsed: &Parsed, session: &Session) -> Resul
     if events + usize::from(parsed.dropped_diagnostics > 0) > MAX_EVENTS {
         return Err(invalid("too many events"));
     }
-    let mut recording = Recording::create(path, session, CHUNK_SIZE, false)?;
+    let mut recording = Recording::create(path, session, CHUNK_SIZE, None)?;
     let mut raws = parsed.raws.iter();
     let mut diagnostics = parsed.diagnostics.iter().peekable();
     let mut last_us = 0;
@@ -293,7 +297,13 @@ fn records(
         ..options
     });
     while let Some(event) = reader.next_event() {
-        match event.map_err(|e| Error::new(ErrorKind::InvalidData, e))? {
+        match event.map_err(|e| {
+            let kind = match e {
+                mcap::McapError::UnsupportedCompression(_) => ErrorKind::Unsupported,
+                _ => ErrorKind::InvalidData,
+            };
+            Error::new(kind, e)
+        })? {
             LinearReadEvent::ReadRequest(_) => {
                 let n = input.read(reader.insert(64 * 1024))?;
                 reader.notify_read(n);
@@ -324,6 +334,8 @@ fn indexed_ranges(
         .ok_or_else(|| invalid("missing summary"))?;
     file.seek(SeekFrom::Start(end))?;
     let mut ranges = Vec::new();
+    #[cfg(feature = "bench-recovery")]
+    let mut index = (0usize, 0u64);
     let mut previous_end = 0;
     let mut skipped = false;
     let mut data_end = false;
@@ -351,9 +363,17 @@ fn indexed_ranges(
                 return Err(invalid("invalid chunk index"));
             }
             previous_end = offset + length;
+            #[cfg(feature = "bench-recovery")]
+            {
+                index.1 = index.1.max(last);
+            }
             // Tiny chunks can put the channel definitions alone in the first chunk.
             // Include the header and those definitions with the first indexed message (session).
             if ranges.is_empty() && u32::from_le_bytes(take(&mut data)?) == 0 {
+                #[cfg(feature = "bench-recovery")]
+                {
+                    index.0 += 1;
+                }
                 return Ok(());
             }
             if ranges.is_empty()
@@ -373,6 +393,8 @@ fn indexed_ranges(
     if !footer_seen || ranges.is_empty() {
         return Err(invalid("missing footer or chunk index"));
     }
+    #[cfg(feature = "bench-recovery")]
+    hooks::INDEX.set((index.0 + ranges.len(), index.1));
     Ok(ranges)
 }
 

@@ -22,6 +22,7 @@ use tracelab_core::{
 
 const OPTIONS: Options = Options {
     chunk_size: 1 << 20,
+    compression: tracelab_core::samples::Compression::None,
     flush_ms: 250,
     sync_ms: 1000,
     queue_batches: 64,
@@ -47,7 +48,12 @@ fn low(i: u64) -> Batch {
     }
 }
 
-pub fn child(scenario: &str, path: &Path, die: Option<&String>) -> io::Result<bool> {
+pub fn child(
+    scenario: &str,
+    path: &Path,
+    die: Option<&String>,
+    settings: Option<&String>,
+) -> io::Result<bool> {
     if let Some(arg) = die {
         let (phase, n) = arg
             .split_once(':')
@@ -83,7 +89,10 @@ pub fn child(scenario: &str, path: &Path, die: Option<&String>) -> io::Result<bo
         &Session {
             source: scenario.into(),
         },
-        OPTIONS,
+        settings
+            .map(|s| serde_json::from_str(s))
+            .transpose()?
+            .unwrap_or(OPTIONS),
     )?;
     let counts = Arc::new([const { AtomicU64::new(0) }; STREAMS + 1]);
     let snapshot = counts.clone();
@@ -147,13 +156,21 @@ pub fn child(scenario: &str, path: &Path, die: Option<&String>) -> io::Result<bo
     Err(Error::other("child survived the interruption deadline"))
 }
 
-fn trial(dir: &Path, scenario: &str, delay: u64, die: Option<&str>) -> io::Result<Value> {
+fn trial(
+    dir: &Path,
+    scenario: &str,
+    delay: u64,
+    die: Option<&str>,
+    options: Options,
+) -> io::Result<Value> {
     let path = dir.join("child.mcap");
     let tmp = path.with_extension("mcap.tmp");
     let mut cmd = Command::new(std::env::current_exe()?);
     cmd.arg("kill-child")
         .arg(scenario)
         .arg(&path)
+        .arg("--capture")
+        .arg(serde_json::to_string(&options)?)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     if let Some(point) = die {
@@ -263,52 +280,64 @@ pub fn run() -> io::Result<bool> {
         let scenario = if forced { "direct" } else { group };
         let n = if forced { 5 } else { 30 };
         ok &= recovery::experiment(
+            "0b.2",
             &format!("kill-{group}"),
             json!({"capture":OPTIONS,"compression":"none",
             "scenario":scenario,"seed":SEED,"trials":n,"progress_ms":10,"goal_ms":500,
             "samples_per_second":match scenario{"low"=>100,"text"=>2500,_=>50000}}),
-            |dir, report| {
-                let mut seed = SEED;
-                let mut maxima = Vec::new();
-                let mut good = true;
-                for i in 0..n {
-                    let delay = 3_000_000 + text::draw(&mut seed) % 9_000_001;
-                    let k = if group == "mid-batch" {
-                        46 + i * 4
-                    } else {
-                        5 + i
-                    };
-                    let point = forced.then(|| format!("{group}:{k}"));
-                    let started = crate::linux::command("date", &["-u", "+%FT%TZ"]);
-                    let machine = crate::linux::machine(dir);
-                    let mut row = match trial(dir, scenario, delay, point.as_deref()) {
-                        Ok(row) => row,
-                        Err(e) => {
-                            report["runs"].as_array_mut().unwrap().push(json!({"started_utc":started,"machine":machine,
-                                "offset_us":(!forced).then_some(delay),"die_at":point,"error":e.to_string(),"integrity":false}));
-                            return Err(e);
-                        }
-                    };
-                    row["started_utc"] = json!(started);
-                    row["machine"] = machine;
-                    good &= row["integrity"] == true;
-                    let loss = row["streams"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .map(|s| s["loss_ms"].as_f64().unwrap())
-                        .fold(0.0, f64::max);
-                    maxima.push(loss);
-                    report["runs"].as_array_mut().unwrap().push(row);
-                    println!("{group} {}/{n}  worst stream {loss} ms", i + 1);
-                }
-                maxima.sort_by(f64::total_cmp);
-                let summary = json!({"median":(maxima[(n-1)/2]+maxima[n/2])/2.0,"p95":maxima[(95*n).div_ceil(100)-1],"worst":maxima[n-1]});
-                println!("{group} loss ms {summary}");
-                report["max_stream_loss_ms"] = summary;
-                Ok(good)
-            },
+            |dir, report| trials(dir, report, group, n, OPTIONS),
         )?;
     }
     Ok(ok)
+}
+
+pub fn trials(
+    dir: &Path,
+    report: &mut Value,
+    group: &str,
+    n: usize,
+    options: Options,
+) -> io::Result<bool> {
+    let forced = group.contains('-');
+    let scenario = if forced { "direct" } else { group };
+
+    let mut seed = SEED;
+    let mut maxima = Vec::new();
+    let mut good = true;
+    for i in 0..n {
+        let delay = 3_000_000 + text::draw(&mut seed) % 9_000_001;
+        let k = if group == "mid-batch" {
+            46 + i * 4
+        } else {
+            5 + i
+        };
+        let point = forced.then(|| format!("{group}:{k}"));
+        let started = crate::linux::command("date", &["-u", "+%FT%TZ"]);
+        let machine = crate::linux::machine(dir);
+        let mut row = match trial(dir, scenario, delay, point.as_deref(), options) {
+            Ok(row) => row,
+            Err(e) => {
+                report["runs"].as_array_mut().unwrap().push(json!({"started_utc":started,"machine":machine,
+                "offset_us":(!forced).then_some(delay),"die_at":point,"error":e.to_string(),"integrity":false}));
+                return Err(e);
+            }
+        };
+        row["started_utc"] = json!(started);
+        row["machine"] = machine;
+        good &= row["integrity"] == true;
+        let loss = row["streams"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| s["loss_ms"].as_f64().unwrap())
+            .fold(0.0, f64::max);
+        maxima.push(loss);
+        report["runs"].as_array_mut().unwrap().push(row);
+        println!("{group} {}/{n}  worst stream {loss} ms", i + 1);
+    }
+    maxima.sort_by(f64::total_cmp);
+    let summary = json!({"median":(maxima[(n-1)/2]+maxima[n/2])/2.0,"p95":maxima[(95*n).div_ceil(100)-1],"worst":maxima[n-1]});
+    println!("{group} loss ms {summary}");
+    report["max_stream_loss_ms"] = summary;
+    Ok(good)
 }

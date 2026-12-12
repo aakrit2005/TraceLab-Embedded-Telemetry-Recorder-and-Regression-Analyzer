@@ -590,3 +590,72 @@ fn prefix_stops_on_first_invalid_message_even_with_good_crc() {
         assert!(!prefix.complete);
     }
 }
+
+#[test]
+fn optional_codecs_round_trip_or_fail_cleanly() {
+    use tracelab_core::{
+        record::scan_prefix,
+        samples::{Compression, Options},
+    };
+    let dir = Temp::new("codecs");
+    let b = batch(0, 0, 0, 100, 1250);
+    for (compression, enabled) in [
+        (Compression::None, true),
+        (Compression::Lz4, cfg!(feature = "lz4")),
+        (Compression::Zstd, cfg!(feature = "zstd")),
+    ] {
+        let path = dir.0.with_file_name(format!("{compression:?}.mcap"));
+        let writer = SampleWriter::create(
+            &path,
+            &session(),
+            Options {
+                compression,
+                chunk_size: 256 * 1024,
+            },
+        );
+        if !enabled {
+            assert_eq!(writer.err().unwrap().kind(), io::ErrorKind::Unsupported);
+            assert!(!path.exists() && !path.with_extension("mcap.tmp").exists());
+            continue;
+        }
+        let mut w = writer.unwrap();
+        w.write(&b).unwrap();
+        w.finish().unwrap();
+        assert_eq!(scan(&path).unwrap().0.samples, 1250);
+        assert_eq!(
+            read_samples_window(&path, 0, 700, 800).unwrap(),
+            [(700, Some(1.0))]
+        );
+        assert!(
+            scan_prefix(&path, |seen| assert_eq!(seen, &b))
+                .unwrap()
+                .complete
+        );
+        assert_eq!(read_recording(&path).unwrap().0, session());
+    }
+}
+
+#[test]
+fn unsupported_chunk_is_an_error_even_for_recovery() {
+    use tracelab_core::record::scan_prefix;
+    let Temp(ref path) = Temp::new("unknown-codec");
+    write(path, &[batch(0, 0, 0, 10, 50)]);
+    let mut file = fs::read(path).unwrap();
+    // Change the first chunk's compression name without shifting its index.
+    let chunk = 17 + u64::from_le_bytes(file[9..17].try_into().unwrap()) as usize;
+    assert_eq!(file[chunk], 6);
+    let field = chunk + 9 + 28;
+    let size = u64::from_le_bytes(file[field + 4..field + 12].try_into().unwrap());
+    file[field..field + 4].copy_from_slice(&3u32.to_le_bytes());
+    file[field + 4..field + 7].copy_from_slice(b"xyz");
+    file[field + 7..field + 15].copy_from_slice(&(size - 3).to_le_bytes());
+    fs::write(path, file).unwrap();
+    for err in [
+        scan(path).unwrap_err(),
+        read_recording(path).unwrap_err(),
+        read_samples_window(path, 0, 0, 10).unwrap_err(),
+        scan_prefix(path, |_| panic!("unverified")).unwrap_err(),
+    ] {
+        assert_eq!(err.kind(), io::ErrorKind::Unsupported, "{err}");
+    }
+}

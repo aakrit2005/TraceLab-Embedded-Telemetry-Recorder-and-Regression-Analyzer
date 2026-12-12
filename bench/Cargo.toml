@@ -5,6 +5,11 @@ edition = "2021"
 rust-version = "1.88"
 publish = false
 
+[features]
+default = []
+lz4 = ["tracelab-core/lz4"]
+zstd = ["tracelab-core/zstd"]
+
 [dependencies]
 tracelab-core = { path = "../core", features = ["bench-recovery"] }
 serde = { version = "1", features = ["derive"] }

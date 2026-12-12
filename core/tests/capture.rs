@@ -30,6 +30,7 @@ fn setup(name: &str, flush_ms: u64) -> (Output, Session, Options) {
         },
         Options {
             chunk_size: 1024 * 1024,
+            compression: tracelab_core::samples::Compression::None,
             flush_ms,
             sync_ms: 100,
             queue_batches: 2,

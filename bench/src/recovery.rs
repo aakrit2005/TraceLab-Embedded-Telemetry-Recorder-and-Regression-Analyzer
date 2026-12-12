@@ -50,6 +50,7 @@ pub fn recover(src: &Path, dst: &Path) -> io::Result<Value> {
 
 // Each invocation gets a private work directory and a new, immutable run record.
 pub fn experiment(
+    step: &str,
     name: &str,
     settings: Value,
     run: impl FnOnce(&Path, &mut Value) -> io::Result<bool>,
@@ -62,13 +63,18 @@ pub fn experiment(
     let base = format!("evidence/0b/{name}-{:.12}", rev);
     let mut path = format!("{base}.json");
     for i in 1.. {
-        if !Path::new(&path).exists() {
+        if !Path::new(&path).exists()
+            && !Path::new("target/bench")
+                .join(Path::new(&path).file_name().unwrap())
+                .with_extension("mcap")
+                .exists()
+        {
             break;
         }
         path = format!("{base}-{i}.json");
     }
     let file = File::create_new(&path)?;
-    let mut report = json!({"step":"0b.2","experiment":name,"git_revision":rev,
+    let mut report = json!({"step":step,"evidence":path,"experiment":name,"git_revision":rev,
         "release":!cfg!(debug_assertions),"machine":linux::machine(&dir),
         "started_utc":linux::command("date",&["-u","+%FT%TZ"]),"settings":settings,"runs":[]});
     let result = run(&dir, &mut report);
@@ -84,8 +90,15 @@ pub fn experiment(
 
 pub fn matrix() -> io::Result<bool> {
     let mut ok = true;
-    for codec in ["none", "lz4", "zstd"] {
+    for codec in [
+        "none",
+        #[cfg(feature = "lz4")]
+        "lz4",
+        #[cfg(feature = "zstd")]
+        "zstd",
+    ] {
         ok &= experiment(
+            "0b.2",
             &format!("recover-matrix-{codec}"),
             json!({"chunk_size":16384,"compression":codec,
             "flush_ms":null,"sync_ms":null,"streams":4,"batches":200,"batch_samples":125}),

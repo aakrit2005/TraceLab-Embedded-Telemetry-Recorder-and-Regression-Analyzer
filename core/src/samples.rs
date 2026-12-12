@@ -143,18 +143,77 @@ pub(crate) fn advance(next: &mut HashMap<u16, u64>, batch: &Batch) -> io::Result
     Ok(())
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Compression {
+    None,
+    Lz4,
+    Zstd,
+}
+
+impl Compression {
+    pub(crate) fn codec(self) -> io::Result<Option<mcap::Compression>> {
+        match self {
+            Self::None => Ok(None),
+            #[cfg(feature = "lz4")]
+            Self::Lz4 => Ok(Some(mcap::Compression::Lz4)),
+            #[cfg(feature = "zstd")]
+            Self::Zstd => Ok(Some(mcap::Compression::Zstd)),
+            #[cfg(not(all(feature = "lz4", feature = "zstd")))]
+            _ => Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                format!("{self:?} compression not enabled"),
+            )),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Options {
+    pub chunk_size: u64,
+    pub compression: Compression,
+}
+
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            chunk_size: 1 << 20,
+            compression: Compression::None,
+        }
+    }
+}
+
+// The original chunk-size-only API always writes uncompressed MCAP.
+impl From<u64> for Options {
+    fn from(chunk_size: u64) -> Self {
+        Self {
+            chunk_size,
+            compression: Compression::None,
+        }
+    }
+}
+
 pub struct SampleWriter {
     recording: Option<Recording>,
     next: HashMap<u16, u64>,
 }
 
 impl SampleWriter {
-    pub fn create(path: &Path, session: &Session, chunk_size: u64) -> io::Result<Self> {
+    pub fn create(path: &Path, session: &Session, options: impl Into<Options>) -> io::Result<Self> {
+        let Options {
+            chunk_size,
+            compression,
+        } = options.into();
         if chunk_size > 8 * 1024 * 1024 {
             return Err(invalid("chunk size exceeds 8 MiB"));
         }
         Ok(Self {
-            recording: Some(Recording::create(path, session, chunk_size, true)?),
+            recording: Some(Recording::create(
+                path,
+                session,
+                chunk_size,
+                Some(compression),
+            )?),
             next: HashMap::new(),
         })
     }
