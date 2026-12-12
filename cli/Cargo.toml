@@ -1,0 +1,16 @@
+[package]
+name = "tracelab"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tracelab-core = { path = "../core" }
+serde_json = "1"
+
+[[bin]]
+name = "tracelab"
+test = false
+
+[[test]]
+name = "cases"
+harness = false
