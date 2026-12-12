@@ -30,3 +30,30 @@ Runs were serial on a quiet nine-vCPU Linux VM. Physical storage and power mode 
 Seed 42 drove four streams at 12,500 samples/s each, 1,250 values per batch. Each paced group was due at the start of its slot. Multipliers shortened wall-clock slots while preserving 80 µs sample timestamps. Settings were 1 MiB uncompressed chunks, dirty flushes every 250 ms, data sync every 1,000 ms and 64 queued batches. Finalization includes the final file sync. Scans are timed separately.
 
 Run from the repository root with `cargo run --locked --release -p tracelab-bench -- direct --seconds 60`. Use `--mode flood`, `--rate-multiplier 2`, `--rate-multiplier 4` or `--seconds 1800` for the other cases.
+
+## 0b.1c — Paced text capture
+
+**12 December 2026 · [f34b59382679](https://github.com/aakrit2005/Tracelab/commit/f34b593826796f15a23bd2fabf76fcec11c8faca) · Rust 1.88.0 release**
+
+All runs passed the integrity checks. The source and scan matched on digest, counts and first and last times for all four streams. Every run passed 20 seeded window checks against the original line numbers. There were zero sequence gaps, diagnostics, dropped diagnostics, writer stalls or losses.
+
+| Run | Lines | B/line | Wire B/s at 2,500 lines/s | Elapsed B/s | CPU µs/line | Peak blocks / batches |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Plain, 60 s](text-plain-2500lps-60s-f34b59382679.json) | 150,000 | 32.334 | 80,835 | 80,791 | 4.73 | 1 / 4 |
+| [Jitter, 60 s](text-jitter-2500lps-60s-f34b59382679.json) | 150,000 | 32.334 | 80,835 | 80,834 | 7.73 | 21 / 4 |
+| [Plain, 1,800 s](text-plain-2500lps-1800s-f34b59382679.json) | 4,500,000 | 36.889 | 92,222 | 92,222 | 6.32 | 16 / 4 |
+| [Heap profile only, 120 s](text-plain-2500lps-120s-f34b59382679.json) | 300,000 | 33.334 | 83,334 | 83,334 | 15.93 | 11 / 4 |
+
+### Roadmap targets
+
+- **Serial budget missed.** At 2,500 lines/s, 80,000 B/s allows 32 bytes per line. The short runs required 835 B/s extra (1.04%). The long run emitted 166,000,110 bytes, exceeding the budget by 12,222 B/s (15.28%). The [field sizes](profiles/wire-f34b59382679.json) account for every byte. The decimal sequence, tick and value grew by 4.55 bytes per line on average between the short and long runs. No serial link limited the source.
+- **Integrity and CPU.** Jitter split 6,000 emissions into 22,927 blocks without changing the digest or any window result. The long run verified 1,125,000 samples per stream, using 28.44 CPU seconds (1.58% of one core). Both the text and [direct](direct-paced-1x-00ede1c9525e-1800s-1.json) paths had zero losses. Direct used 0.245 µs per sample at 50,000 samples/s. The workloads include different generators, so this comparison cannot isolate parser cost.
+- **Sampled RSS stayed below 3 MiB in the long run.** RSS at 25%, 50%, 75% and 100% was 2,420, 2,240, 2,444 and 2,564 KiB. It ended 332 KiB below the 60 s reading (2,896 KiB), but rose 324 KiB from halfway. Flat memory after warm-up remains unproven. The [separate heap profile](profiles/heap-text-f34b59382679.json) points to MCAP retaining chunk indexes and channel offsets until finish. Sampled live bytes at those allocation sites rose from 5,008 near 30 s to 20,418 near 120 s. Profiling used jemalloc, so its timings and RSS are excluded from the comparison.
+
+### Conditions
+
+Runs were sequential on a quiet nine-vCPU Linux VM. Linux `/proc/self/stat` and `/proc/self/smaps_rollup` supplied process CPU and RSS every five seconds during capture. CPU includes generation, parsing and writing through submission. Finalization and scan are separate. The VM did not expose the physical storage medium or power mode.
+
+Seed 42 controls jitter and window selection. Each 10 ms emission contains 25 unpadded lines. Jitter splits it into blocks of 1–512 bytes. Delivery rate can vary while device ticks stay 400 µs apart. The 1,600 µs per-stream grid fits 626 values within the one-second batch limit. Both queues hold 64 items. Chunks are 1 MiB uncompressed, with dirty flushes every 250 ms and data sync every 1,000 ms.
+
+Run `cargo run --locked --release -p tracelab-bench -- text --seconds 60` from the repository root. Add `--block-jitter` for split blocks or use `--seconds 1800` for the long run.

@@ -1,0 +1,53 @@
+{
+  "step": "0b.1c",
+  "git_revision": "f34b593826796f15a23bd2fabf76fcec11c8faca",
+  "kind": "Wire size by field",
+  "method": "Count digits at each power of ten for k, 400*k and floor(k/100). Include the decimal point and two digits in value. Each line also has 13 fixed bytes from four commas, READING, a one-digit stream ID and LF. Check totals against measured wire_bytes.",
+  "budget_bytes_per_second": 80000,
+  "runs": {
+    "text-jitter-2500lps-60s-f34b59382679.json": {
+      "lines": 150000,
+      "field_bytes": {
+        "seq": 788890,
+        "tick_us": 1172220,
+        "value": 939000,
+        "fixed": 1950000
+      },
+      "total_bytes": 4850110,
+      "budget_bytes": 4800000
+    },
+    "text-plain-2500lps-120s-f34b59382679.json": {
+      "lines": 300000,
+      "field_bytes": {
+        "seq": 1688890,
+        "tick_us": 2422220,
+        "value": 1989000,
+        "fixed": 3900000
+      },
+      "total_bytes": 10000110,
+      "budget_bytes": 9600000
+    },
+    "text-plain-2500lps-1800s-f34b59382679.json": {
+      "lines": 4500000,
+      "field_bytes": {
+        "seq": 30388890,
+        "tick_us": 42222220,
+        "value": 34889000,
+        "fixed": 58500000
+      },
+      "total_bytes": 166000110,
+      "budget_bytes": 144000000
+    },
+    "text-plain-2500lps-60s-f34b59382679.json": {
+      "lines": 150000,
+      "field_bytes": {
+        "seq": 788890,
+        "tick_us": 1172220,
+        "value": 939000,
+        "fixed": 1950000
+      },
+      "total_bytes": 4850110,
+      "budget_bytes": 4800000
+    }
+  }
+}
