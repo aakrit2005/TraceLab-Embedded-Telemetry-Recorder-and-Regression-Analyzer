@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::fs::{self, File};
 use std::io::{self, Error, ErrorKind, Read, Seek, SeekFrom};
 use std::ops::Range;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub const PROFILE: &str = "tracelab/v1";
 pub const LIBRARY: &str = concat!("tracelab-core ", env!("CARGO_PKG_VERSION"));
@@ -32,34 +32,71 @@ enum Payload {
     Dropped { count: u64 },
 }
 
-fn invalid(reason: &'static str) -> RecordError {
+pub(crate) fn invalid(reason: &'static str) -> RecordError {
     Error::new(ErrorKind::InvalidData, reason)
 }
 
-pub fn write_recording(path: &Path, parsed: &Parsed, session: &Session) -> Result<(), RecordError> {
-    let mut tmp = path.as_os_str().to_owned();
-    tmp.push(".tmp");
-    // Only remove a temporary file we created ourselves.
-    let file = File::create_new(&tmp).map_err(|e| match e.kind() {
-        ErrorKind::AlreadyExists => Error::new(
-            e.kind(),
-            format!(
-                "stale temporary file {} exists. Remove it before retrying.",
-                tmp.to_string_lossy()
-            ),
-        ),
-        _ => e,
-    })?;
-    let result = (|| {
-        let events = parsed.raws.len() + parsed.diagnostics.len();
-        if events + usize::from(parsed.dropped_diagnostics > 0) > MAX_EVENTS {
-            return Err(invalid("too many events"));
+fn refuse_overwrite(path: &Path) -> io::Result<()> {
+    match path.symlink_metadata() {
+        Ok(_) => Err(Error::new(
+            ErrorKind::AlreadyExists,
+            "target already exists",
+        )),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e),
+    }
+}
+
+struct TempFile {
+    path: PathBuf,
+    renamed: bool,
+}
+
+impl Drop for TempFile {
+    fn drop(&mut self) {
+        if !self.renamed {
+            let _ = fs::remove_file(&self.path);
         }
+    }
+}
+
+pub(crate) struct Recording {
+    writer: mcap::Writer<File>,
+    target: PathBuf,
+    tmp: TempFile,
+    sequence: u32,
+}
+
+impl Recording {
+    pub(crate) fn create(
+        path: &Path,
+        session: &Session,
+        chunk_size: u64,
+        samples: bool,
+    ) -> io::Result<Self> {
+        refuse_overwrite(path)?;
+        let mut tmp = path.as_os_str().to_owned();
+        tmp.push(".tmp");
+        let file = File::create_new(&tmp).map_err(|e| match e.kind() {
+            ErrorKind::AlreadyExists => Error::new(
+                e.kind(),
+                format!(
+                    "stale temporary file {} exists. Remove it before retrying.",
+                    tmp.to_string_lossy()
+                ),
+            ),
+            _ => e,
+        })?;
+        // Only remove a temporary file we created ourselves.
+        let tmp = TempFile {
+            path: tmp.into(),
+            renamed: false,
+        };
         let mut writer = mcap::WriteOptions::new()
             .profile(PROFILE)
             .library(LIBRARY)
             .compression(None)
-            .chunk_size(Some(CHUNK_SIZE))
+            .chunk_size(Some(chunk_size))
             .create(file)
             .map_err(Error::other)?;
         let events_id = writer
@@ -69,69 +106,92 @@ pub fn write_recording(path: &Path, parsed: &Parsed, session: &Session) -> Resul
             .add_channel(0, "tracelab/session", "json", &Default::default())
             .map_err(Error::other)?;
         assert_eq!((events_id, session_id), (1, 2));
-
-        let mut sequence = 0;
-        let mut send = |channel_id, host_us: u64, bytes: Vec<u8>| {
-            let log_time = host_us
-                .checked_mul(1000)
-                .ok_or_else(|| invalid("timestamp overflow"))?;
-            let header = MessageHeader {
-                channel_id,
-                sequence,
-                log_time,
-                publish_time: log_time,
-            };
-            sequence += 1;
-            writer
-                .write_to_known_channel(&header, &bytes)
-                .map_err(Error::other)
+        if samples {
+            let id = writer
+                .add_channel(0, "tracelab/samples", "json", &Default::default())
+                .map_err(Error::other)?;
+            assert_eq!(id, 3);
+        }
+        let mut recording = Self {
+            writer,
+            target: path.to_owned(),
+            tmp,
+            sequence: 0,
         };
-        send(2, 0, serde_json::to_vec(session)?)?;
-        let mut raws = parsed.raws.iter();
-        let mut diagnostics = parsed.diagnostics.iter().peekable();
-        let mut last_us = 0;
-        for index in 0..events {
-            let payload = if let Some(d) = diagnostics.next_if(|d| d.arrival == index) {
-                last_us = d.host_us;
-                Payload::Diag(d.clone())
-            } else {
-                let raw = raws
-                    .next()
-                    .ok_or_else(|| invalid("invalid diagnostic order"))?;
-                last_us = raw.host_us;
-                Payload::Raw(*raw)
-            };
-            send(1, last_us, serde_json::to_vec(&payload)?)?;
-        }
-        if parsed.dropped_diagnostics > 0 {
-            let dropped = Payload::Dropped {
-                count: parsed.dropped_diagnostics,
-            };
-            send(1, last_us, serde_json::to_vec(&dropped)?)?;
-        }
-        writer.finish().map_err(Error::other)?;
-        writer.into_inner().sync_all()?;
+        recording.send(2, 0, session)?;
+        Ok(recording)
+    }
 
-        let (saved, capture) = read_recording(Path::new(&tmp))?;
+    pub(crate) fn send(
+        &mut self,
+        channel_id: u16,
+        host_us: u64,
+        payload: &impl Serialize,
+    ) -> io::Result<()> {
+        let log_time = host_us
+            .checked_mul(1000)
+            .ok_or_else(|| invalid("timestamp overflow"))?;
+        let header = MessageHeader {
+            channel_id,
+            sequence: self.sequence,
+            log_time,
+            publish_time: log_time,
+        };
+        self.sequence = self
+            .sequence
+            .checked_add(1)
+            .ok_or_else(|| invalid("too many messages"))?;
+        self.writer
+            .write_to_known_channel(&header, &serde_json::to_vec(payload)?)
+            .map_err(Error::other)
+    }
+
+    pub(crate) fn finish(mut self, verify: impl FnOnce(&Path) -> io::Result<()>) -> io::Result<()> {
+        self.writer.finish().map_err(Error::other)?;
+        self.writer.into_inner().sync_all()?;
+        verify(&self.tmp.path)?;
+        refuse_overwrite(&self.target)?;
+        fs::rename(&self.tmp.path, &self.target)?;
+        self.tmp.renamed = true;
+        Ok(())
+    }
+}
+
+pub fn write_recording(path: &Path, parsed: &Parsed, session: &Session) -> Result<(), RecordError> {
+    let events = parsed.raws.len() + parsed.diagnostics.len();
+    if events + usize::from(parsed.dropped_diagnostics > 0) > MAX_EVENTS {
+        return Err(invalid("too many events"));
+    }
+    let mut recording = Recording::create(path, session, CHUNK_SIZE, false)?;
+    let mut raws = parsed.raws.iter();
+    let mut diagnostics = parsed.diagnostics.iter().peekable();
+    let mut last_us = 0;
+    for index in 0..events {
+        let payload = if let Some(d) = diagnostics.next_if(|d| d.arrival == index) {
+            last_us = d.host_us;
+            Payload::Diag(d.clone())
+        } else {
+            let raw = raws
+                .next()
+                .ok_or_else(|| invalid("invalid diagnostic order"))?;
+            last_us = raw.host_us;
+            Payload::Raw(*raw)
+        };
+        recording.send(1, last_us, &payload)?;
+    }
+    if parsed.dropped_diagnostics > 0 {
+        let dropped = Payload::Dropped {
+            count: parsed.dropped_diagnostics,
+        };
+        recording.send(1, last_us, &dropped)?;
+    }
+    recording.finish(|tmp| {
+        let (saved, capture) = read_recording(tmp)?;
         if &saved != session || &capture != parsed {
             return Err(invalid("recording verification failed"));
         }
-        match path.symlink_metadata() {
-            Ok(_) => {
-                return Err(Error::new(
-                    ErrorKind::AlreadyExists,
-                    "target already exists",
-                ))
-            }
-            Err(e) if e.kind() != ErrorKind::NotFound => return Err(e),
-            _ => {}
-        }
-        fs::rename(&tmp, path)
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(&tmp);
-    }
-    result
+        Ok(())
+    })
 }
 
 fn take<const N: usize>(data: &mut &[u8]) -> io::Result<[u8; N]> {
@@ -154,13 +214,14 @@ fn string<'a>(data: &mut &'a [u8]) -> io::Result<&'a str> {
 fn records(
     mut input: impl Read,
     options: LinearReaderOptions,
+    record_limit: usize,
     mut visit: impl FnMut(u8, &[u8]) -> io::Result<()>,
 ) -> io::Result<()> {
     let mut reader = LinearReader::new_with_options(LinearReaderOptions {
         prevalidate_chunk_crcs: true,
         validate_summary_section_crc: true,
         check_finishes_after_end_magic: true,
-        record_length_limit: Some(1024 * 1024),
+        record_length_limit: Some(record_limit),
         ..options
     });
     while let Some(event) = reader.next_event() {
@@ -177,7 +238,11 @@ fn records(
 
 // A v1 footer is 9 bytes of framing, 20 bytes of fields and 8 bytes of end magic.
 // Start at DataEnd so the reader checks the summary CRC before we use any offsets.
-fn indexed_ranges(file: &mut File, window: &Range<u64>) -> io::Result<Vec<(Range<u64>, bool)>> {
+fn indexed_ranges(
+    file: &mut File,
+    window: &Range<u64>,
+    record_limit: usize,
+) -> io::Result<Vec<(Range<u64>, bool)>> {
     let footer_start = file.seek(SeekFrom::End(-37))?;
     let mut footer = [0; 17];
     file.read_exact(&mut footer)?;
@@ -198,7 +263,7 @@ fn indexed_ranges(file: &mut File, window: &Range<u64>) -> io::Result<Vec<(Range
     let options = LinearReaderOptions::default()
         .with_skip_start_magic(true)
         .with_emit_chunks(true);
-    records(file, options, |op, mut data| {
+    records(file, options, record_limit, |op, mut data| {
         if !data_end {
             if op != 0x0f || data.len() != 4 {
                 return Err(invalid("missing data end"));
@@ -218,7 +283,11 @@ fn indexed_ranges(file: &mut File, window: &Range<u64>) -> io::Result<Vec<(Range
                 return Err(invalid("invalid chunk index"));
             }
             previous_end = offset + length;
-            // The first chunk contains the required session. Include the file header with it.
+            // Tiny chunks can put the channel definitions alone in the first chunk.
+            // Include the header and those definitions with the first indexed message (session).
+            if ranges.is_empty() && u32::from_le_bytes(take(&mut data)?) == 0 {
+                return Ok(());
+            }
             if ranges.is_empty()
                 || (!window.is_empty() && first < window.end && last >= window.start)
             {
@@ -263,21 +332,63 @@ pub fn read_window(
 }
 
 fn read(path: &Path, window: Option<Range<u64>>) -> Result<(String, Session, Parsed), RecordError> {
+    let mut parsed = Parsed::default();
+    let (library, session) = read_messages(
+        path,
+        window.as_ref(),
+        MAX_FILE_BYTES,
+        1024 * 1024,
+        |channel, us, data| {
+            if parsed.dropped_diagnostics != 0 {
+                return Err(invalid("unexpected message"));
+            }
+            if channel == 3 || window.as_ref().is_some_and(|w| !w.contains(&us)) {
+                return Ok(());
+            }
+            match serde_json::from_slice(data)? {
+                Payload::Raw(raw) if raw.host_us == us => parsed.raws.push(raw),
+                Payload::Diag(mut d)
+                    if d.host_us == us
+                        && d.raw.len() <= 64
+                        && parsed.diagnostics.len() < DIAGNOSTIC_LIMIT =>
+                {
+                    d.arrival = parsed.raws.len() + parsed.diagnostics.len();
+                    parsed.diagnostics.push(d);
+                }
+                Payload::Dropped { count } if count > 0 => parsed.dropped_diagnostics = count,
+                _ => return Err(invalid("invalid event payload")),
+            }
+            Ok(())
+        },
+    )?;
+    Ok((library, session, parsed))
+}
+
+pub(crate) fn read_messages(
+    path: &Path,
+    window: Option<&Range<u64>>,
+    file_limit: u64,
+    record_limit: usize,
+    mut visit: impl FnMut(u16, u64, &[u8]) -> io::Result<()>,
+) -> io::Result<(String, Session)> {
     let mut file = File::open(path)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() {
         return Err(invalid("not a regular file"));
     }
-    if metadata.len() > MAX_FILE_BYTES {
-        return Err(invalid("file exceeds 64 MiB"));
+    if metadata.len() > file_limit {
+        return Err(Error::new(
+            ErrorKind::InvalidData,
+            format!("file exceeds {} MiB", file_limit / (1024 * 1024)),
+        ));
     }
-    let ranges = match &window {
-        Some(times) => indexed_ranges(&mut file, times)?,
+    let ranges = match window {
+        Some(times) => indexed_ranges(&mut file, times, record_limit)?,
         None => vec![(0..metadata.len(), false)],
     };
     let mut library = None;
     let mut session = None;
-    let mut parsed = Parsed::default();
+    let mut sample_channel = false;
     let mut footer = false;
     let mut next = 0u32;
     for (range, mut allow_gap) in ranges {
@@ -288,7 +399,7 @@ fn read(path: &Path, window: Option<Range<u64>>) -> Result<(String, Session, Par
             .with_validate_data_section_crc(window.is_none());
         file.seek(SeekFrom::Start(range.start))?;
         let mut part = (&mut file).take(range.end - range.start);
-        records(&mut part, options, |opcode, mut data| {
+        records(&mut part, options, record_limit, |opcode, mut data| {
             match opcode {
                 0x01 => {
                     if library.is_some() || string(&mut data)? != PROFILE {
@@ -300,15 +411,21 @@ fn read(path: &Path, window: Option<Range<u64>>) -> Result<(String, Session, Par
                     }
                 }
                 0x02 => footer = true,
+                0x04 if u16::from_le_bytes(take(&mut data)?) == 3 => {
+                    // ID 3 by itself could be an unrelated channel in an older file.
+                    sample_channel = u16::from_le_bytes(take(&mut data)?) == 0
+                        && string(&mut data)? == "tracelab/samples"
+                        && string(&mut data)? == "json";
+                }
                 0x05 => {
-                    if library.is_none() || parsed.dropped_diagnostics != 0 {
+                    if library.is_none() {
                         return Err(invalid("unexpected message"));
                     }
                     let channel = u16::from_le_bytes(take(&mut data)?);
                     let seq = u32::from_le_bytes(take(&mut data)?);
                     let log = u64::from_le_bytes(take(&mut data)?);
                     let publish = u64::from_le_bytes(take(&mut data)?);
-                    if seq as usize > MAX_EVENTS {
+                    if channel == 1 && seq as usize > MAX_EVENTS {
                         return Err(invalid("too many events"));
                     }
                     if seq < next
@@ -318,28 +435,18 @@ fn read(path: &Path, window: Option<Range<u64>>) -> Result<(String, Session, Par
                     {
                         return Err(invalid("invalid message sequence or time"));
                     }
-                    next = seq + 1;
+                    next = seq
+                        .checked_add(1)
+                        .ok_or_else(|| invalid("too many messages"))?;
                     allow_gap = false;
                     match channel {
                         2 if session.is_none() => session = Some(serde_json::from_slice(data)?),
                         2 => return Err(invalid("duplicate session")),
-                        1 if session.is_none() => return Err(invalid("event before session")),
-                        1 if window.as_ref().is_some_and(|w| !w.contains(&(log / 1000))) => {}
-                        1 => match serde_json::from_slice(data)? {
-                            Payload::Raw(raw) if raw.host_us == log / 1000 => parsed.raws.push(raw),
-                            Payload::Diag(mut d)
-                                if d.host_us == log / 1000
-                                    && d.raw.len() <= 64
-                                    && parsed.diagnostics.len() < DIAGNOSTIC_LIMIT =>
-                            {
-                                d.arrival = parsed.raws.len() + parsed.diagnostics.len();
-                                parsed.diagnostics.push(d);
-                            }
-                            Payload::Dropped { count } if count > 0 => {
-                                parsed.dropped_diagnostics = count
-                            }
-                            _ => return Err(invalid("invalid event payload")),
-                        },
+                        1 | 3 if session.is_none() => {
+                            return Err(invalid("message before session"))
+                        }
+                        1 => visit(channel, log / 1000, data)?,
+                        3 if sample_channel => visit(channel, log / 1000, data)?,
                         _ => return Err(invalid("unknown channel")),
                     }
                 }
@@ -361,6 +468,5 @@ fn read(path: &Path, window: Option<Range<u64>>) -> Result<(String, Session, Par
     Ok((
         library.ok_or_else(|| invalid("missing header"))?,
         session.ok_or_else(|| invalid("missing session"))?,
-        parsed,
     ))
 }
