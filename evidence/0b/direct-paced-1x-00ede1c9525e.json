@@ -1,0 +1,204 @@
+{
+  "bytes_per_sample": 6.5191506666666665,
+  "capture_s": 60.000389124,
+  "checks": {
+    "counts": true,
+    "digest": true,
+    "first_last_times": true,
+    "stream_counts": true
+  },
+  "clock_ticks_per_second": 100,
+  "file_bytes": 19557452,
+  "generated": {
+    "digest": "ce7782372db5037b",
+    "samples": 3000000,
+    "streams": [
+      {
+        "first_us": 0,
+        "last_us": 59999920,
+        "samples": 750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 59999920,
+        "samples": 750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 59999920,
+        "samples": 750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 59999920,
+        "samples": 750000
+      }
+    ]
+  },
+  "git_revision": "00ede1c9525ea8cabea8a6cbf8f0f623d6952ca5",
+  "integrity": true,
+  "last_submission_s": 59.900507255,
+  "losses": 0,
+  "machine": {
+    "available_cpus": 9,
+    "cores_per_socket": 9,
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "kernel": "6.18.64 x86_64",
+    "load_average_at_start": 0.94,
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "power_mode": "unavailable",
+    "ram": "10206448 kB",
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "storage": {
+      "device": "/dev/vdb",
+      "filesystem": "ext4",
+      "free_bytes": 19852939264,
+      "type": "virtual block device, backing medium unavailable"
+    }
+  },
+  "max_lateness_us": 20547,
+  "planned_samples": 3000000,
+  "recording": "target/bench/direct-paced-1x-00ede1c9525e.mcap",
+  "release": true,
+  "scan_batches": 2400,
+  "scan_missing": 0,
+  "scan_s": 0.235372662,
+  "scanned": {
+    "digest": "ce7782372db5037b",
+    "samples": 3000000,
+    "streams": [
+      {
+        "first_us": 0,
+        "last_us": 59999920,
+        "samples": 750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 59999920,
+        "samples": 750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 59999920,
+        "samples": 750000
+      },
+      {
+        "first_us": 0,
+        "last_us": 59999920,
+        "samples": 750000
+      }
+    ]
+  },
+  "series": [
+    {
+      "cpu_percent": null,
+      "elapsed_s": 0.000119693,
+      "rss_kib": 2476
+    },
+    {
+      "cpu_percent": 1.199953368372161,
+      "elapsed_s": 5.000313999,
+      "rss_kib": 2752
+    },
+    {
+      "cpu_percent": 1.600052291628953,
+      "elapsed_s": 10.000150593,
+      "rss_kib": 2768
+    },
+    {
+      "cpu_percent": 2.4000174706871764,
+      "elapsed_s": 15.000114196,
+      "rss_kib": 2780
+    },
+    {
+      "cpu_percent": 1.8000030150050508,
+      "elapsed_s": 20.000105821,
+      "rss_kib": 2800
+    },
+    {
+      "cpu_percent": 1.5999656928956256,
+      "elapsed_s": 25.000213033,
+      "rss_kib": 2800
+    },
+    {
+      "cpu_percent": 1.6000184178120078,
+      "elapsed_s": 30.000155478,
+      "rss_kib": 2808
+    },
+    {
+      "cpu_percent": 1.0000086702751727,
+      "elapsed_s": 35.000112127,
+      "rss_kib": 2836
+    },
+    {
+      "cpu_percent": 1.399967120652198,
+      "elapsed_s": 40.000229556,
+      "rss_kib": 2836
+    },
+    {
+      "cpu_percent": 1.200020100336681,
+      "elapsed_s": 45.000145806,
+      "rss_kib": 2844
+    },
+    {
+      "cpu_percent": 1.3999652027449143,
+      "elapsed_s": 50.000270085,
+      "rss_kib": 2844
+    },
+    {
+      "cpu_percent": 1.2000230375622656,
+      "elapsed_s": 55.000174097,
+      "rss_kib": 2848
+    },
+    {
+      "cpu_percent": 1.2000150856296443,
+      "elapsed_s": 60.000111241,
+      "rss_kib": 2856
+    }
+  ],
+  "settings": {
+    "capture": {
+      "chunk_size": 1048576,
+      "flush_ms": 250,
+      "queue_batches": 64,
+      "sync_ms": 1000
+    },
+    "keep": false,
+    "mode": "paced",
+    "rate_multiplier": 1,
+    "seconds": 60
+  },
+  "started_utc": "2026-12-12T13:27:20Z",
+  "stats": {
+    "batches_accepted": 2400,
+    "batches_written": 2400,
+    "error": null,
+    "first_stall_us": null,
+    "flushes": 240,
+    "last_accepted": [
+      3,
+      748750
+    ],
+    "max_sync_age_us": 1097228,
+    "queue_high_water": 8,
+    "samples_written": 3000000,
+    "stall_max_us": 0,
+    "stall_total_us": 0,
+    "stalls": 0,
+    "sync_max_us": 100576,
+    "sync_mean_us": 5059.513266666666,
+    "syncs": 60,
+    "write_errors": 0
+  },
+  "step": "0b.1b",
+  "through_finish_s": 60.005680975,
+  "workload": {
+    "batch_values": 1250,
+    "compression": "none",
+    "interval_us": 80,
+    "monitor_s": 5,
+    "seed": 42,
+    "streams": 4
+  },
+  "written_per_s_through_finish": 49995.26630236697
+}

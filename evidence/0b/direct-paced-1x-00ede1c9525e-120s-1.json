@@ -1,0 +1,264 @@
+{
+  "bytes_per_sample": 6.519687833333333,
+  "capture_s": 120.000141606,
+  "checks": {
+    "counts": true,
+    "digest": true,
+    "first_last_times": true,
+    "stream_counts": true
+  },
+  "clock_ticks_per_second": 100,
+  "file_bytes": 39118127,
+  "generated": {
+    "digest": "f22c73b570a41db6",
+    "samples": 6000000,
+    "streams": [
+      {
+        "first_us": 0,
+        "last_us": 119999920,
+        "samples": 1500000
+      },
+      {
+        "first_us": 0,
+        "last_us": 119999920,
+        "samples": 1500000
+      },
+      {
+        "first_us": 0,
+        "last_us": 119999920,
+        "samples": 1500000
+      },
+      {
+        "first_us": 0,
+        "last_us": 119999920,
+        "samples": 1500000
+      }
+    ]
+  },
+  "git_revision": "00ede1c9525ea8cabea8a6cbf8f0f623d6952ca5",
+  "integrity": true,
+  "last_submission_s": 119.900794281,
+  "losses": 0,
+  "machine": {
+    "available_cpus": 9,
+    "cores_per_socket": 9,
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "kernel": "6.18.64 x86_64",
+    "load_average_at_start": 0.09,
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "power_mode": "unavailable",
+    "ram": "10206448 kB",
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "storage": {
+      "device": "/dev/vdb",
+      "filesystem": "ext4",
+      "free_bytes": 19852836864,
+      "type": "virtual block device, backing medium unavailable"
+    }
+  },
+  "max_lateness_us": 23502,
+  "planned_samples": 6000000,
+  "recording": "target/bench/direct-paced-1x-00ede1c9525e-120s-1.mcap",
+  "release": true,
+  "scan_batches": 4800,
+  "scan_missing": 0,
+  "scan_s": 1.040907356,
+  "scanned": {
+    "digest": "f22c73b570a41db6",
+    "samples": 6000000,
+    "streams": [
+      {
+        "first_us": 0,
+        "last_us": 119999920,
+        "samples": 1500000
+      },
+      {
+        "first_us": 0,
+        "last_us": 119999920,
+        "samples": 1500000
+      },
+      {
+        "first_us": 0,
+        "last_us": 119999920,
+        "samples": 1500000
+      },
+      {
+        "first_us": 0,
+        "last_us": 119999920,
+        "samples": 1500000
+      }
+    ]
+  },
+  "series": [
+    {
+      "cpu_percent": null,
+      "elapsed_s": 0.000532671,
+      "rss_kib": 4972
+    },
+    {
+      "cpu_percent": 1.600107963124531,
+      "elapsed_s": 5.000195309,
+      "rss_kib": 6272
+    },
+    {
+      "cpu_percent": 1.599950046679633,
+      "elapsed_s": 10.000351418,
+      "rss_kib": 6544
+    },
+    {
+      "cpu_percent": 2.000087721447357,
+      "elapsed_s": 15.000132124,
+      "rss_kib": 6448
+    },
+    {
+      "cpu_percent": 2.0000011448006547,
+      "elapsed_s": 20.000129262,
+      "rss_kib": 6704
+    },
+    {
+      "cpu_percent": 1.6000025184039643,
+      "elapsed_s": 25.000121392,
+      "rss_kib": 6916
+    },
+    {
+      "cpu_percent": 1.600003706888588,
+      "elapsed_s": 30.000109808,
+      "rss_kib": 7156
+    },
+    {
+      "cpu_percent": 1.3998567255040584,
+      "elapsed_s": 35.000621555,
+      "rss_kib": 7068
+    },
+    {
+      "cpu_percent": 1.400082073371174,
+      "elapsed_s": 40.000328453,
+      "rss_kib": 7476
+    },
+    {
+      "cpu_percent": 1.6000218172574912,
+      "elapsed_s": 45.000260275,
+      "rss_kib": 7496
+    },
+    {
+      "cpu_percent": 1.4000093876229476,
+      "elapsed_s": 50.000226748,
+      "rss_kib": 7648
+    },
+    {
+      "cpu_percent": 1.3999923490418131,
+      "elapsed_s": 55.000254073,
+      "rss_kib": 7784
+    },
+    {
+      "cpu_percent": 1.4000048050964926,
+      "elapsed_s": 60.000236912,
+      "rss_kib": 7984
+    },
+    {
+      "cpu_percent": 1.5999786354852783,
+      "elapsed_s": 65.000303677,
+      "rss_kib": 8212
+    },
+    {
+      "cpu_percent": 1.4000240482130775,
+      "elapsed_s": 70.000217792,
+      "rss_kib": 8244
+    },
+    {
+      "cpu_percent": 1.7999792606389593,
+      "elapsed_s": 75.000275402,
+      "rss_kib": 8480
+    },
+    {
+      "cpu_percent": 1.5999712430768598,
+      "elapsed_s": 80.000365269,
+      "rss_kib": 8420
+    },
+    {
+      "cpu_percent": 1.3999687812561667,
+      "elapsed_s": 85.000476767,
+      "rss_kib": 8784
+    },
+    {
+      "cpu_percent": 2.199980134179386,
+      "elapsed_s": 90.000521917,
+      "rss_kib": 8840
+    },
+    {
+      "cpu_percent": 2.8000350077176894,
+      "elapsed_s": 95.000459404,
+      "rss_kib": 8880
+    },
+    {
+      "cpu_percent": 2.1998679705240103,
+      "elapsed_s": 100.000759489,
+      "rss_kib": 9188
+    },
+    {
+      "cpu_percent": 2.000069073585497,
+      "elapsed_s": 105.000586811,
+      "rss_kib": 9184
+    },
+    {
+      "cpu_percent": 1.79998048821151,
+      "elapsed_s": 110.000641011,
+      "rss_kib": 9256
+    },
+    {
+      "cpu_percent": 1.800118812161885,
+      "elapsed_s": 115.000310999,
+      "rss_kib": 9656
+    },
+    {
+      "cpu_percent": 1.3998737778610486,
+      "elapsed_s": 120.000761833,
+      "rss_kib": 9668
+    }
+  ],
+  "settings": {
+    "capture": {
+      "chunk_size": 1048576,
+      "flush_ms": 250,
+      "queue_batches": 64,
+      "sync_ms": 1000
+    },
+    "keep": false,
+    "mode": "paced",
+    "rate_multiplier": 1,
+    "seconds": 120
+  },
+  "started_utc": "2026-12-12T14:01:01Z",
+  "stats": {
+    "batches_accepted": 4800,
+    "batches_written": 4800,
+    "error": null,
+    "first_stall_us": null,
+    "flushes": 480,
+    "last_accepted": [
+      3,
+      1498750
+    ],
+    "max_sync_age_us": 1052854,
+    "queue_high_water": 4,
+    "samples_written": 6000000,
+    "stall_max_us": 0,
+    "stall_total_us": 0,
+    "stalls": 0,
+    "sync_max_us": 55595,
+    "sync_mean_us": 3995.3152916666663,
+    "syncs": 120,
+    "write_errors": 0
+  },
+  "step": "0b.1b",
+  "through_finish_s": 120.026680746,
+  "workload": {
+    "batch_values": 1250,
+    "compression": "none",
+    "interval_us": 80,
+    "monitor_s": 5,
+    "seed": 42,
+    "streams": 4
+  },
+  "written_per_s_through_finish": 49988.88549369433
+}
