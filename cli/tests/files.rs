@@ -1,5 +1,6 @@
 use serde_json::{json, Value};
 use std::{env, fs, path::PathBuf, process::Command};
+use tracelab_core::record::{write_recording, Session};
 use tracelab_core::{chunk, compare_parsed, parse, simulate, Fault, Parsed, Scenario};
 
 struct Temp(PathBuf);
@@ -64,17 +65,57 @@ fn demo_from_files() {
         assert_eq!(run(&args, 0), json!({"recording":file,"events":count}));
     }
     let base = capture(vec![]);
+    let seek = |file: &str, start: &str, end: &str, code| {
+        run(&["seek", file, "--start-us", start, "--end-us", end], code)
+    };
+    assert_eq!(
+        seek("base.mcap", "1100000", "1500000", 0),
+        json!({
+            "session":{"source":"simulator seed=42 faults="},
+            "raws":[
+                {"seq":0,"tick_us":0,"host_us":1100000,"kind":"Boot"},
+                {"seq":1,"tick_us":800000,"host_us":1100000,"kind":"SensorReady"},
+                {"seq":2,"tick_us":900000,"host_us":1100000,"kind":{"Reading":{"id":1,"celsius":27.09}}},
+                {"seq":3,"tick_us":1000000,"host_us":1100000,"kind":{"Reading":{"id":2,"celsius":28.09}}},
+                {"seq":4,"tick_us":1100000,"host_us":1100000,"kind":{"Reading":{"id":3,"celsius":28.0}}}
+            ],
+            "diagnostics":[], "dropped_diagnostics":0
+        })
+    );
+    assert_eq!(
+        seek("base.mcap", "1500000", "1500001", 0)["raws"],
+        json!([{"seq":null,"tick_us":null,"host_us":1500000,"kind":{"CaptureStatus":"Complete"}}])
+    );
     for (name, faults, code) in [
         ("delayed.mcap", vec![StartupDelayMs(120)], 0),
         ("candidate.mcap", vec![StartupDelayMs(120), Timeout(2)], 1),
         ("silent.mcap", vec![Silence(2)], 1),
     ] {
-        let report = compare_parsed(&base, &capture(faults));
+        let candidate = capture(faults);
+        assert_eq!(seek(name, "0", "1500001", 0)["raws"], json!(candidate.raws));
+        let report = compare_parsed(&base, &candidate);
         assert_eq!(run(&["compare", "base.mcap", name], code), json!(report));
     }
 
+    // A valid recording can itself contain inconclusive evidence.
+    let noise = parse(&[(42, b"bad line\n")], 100);
+    write_recording(
+        &dir.0.join("noise.mcap"),
+        &noise,
+        &Session {
+            source: "test".into(),
+        },
+    )
+    .unwrap();
+    let reopened = run(&["compare", "base.mcap", "noise.mcap"], 2);
+    assert_eq!(reopened, json!(compare_parsed(&base, &noise)));
+    assert_eq!(reopened["reason"], "malformed input");
+
     let bytes = fs::read(dir.0.join("candidate.mcap")).unwrap();
     fs::write(dir.0.join("half.mcap"), &bytes[..bytes.len() / 2]).unwrap();
+    seek("half.mcap", "0", "1", 65);
+    seek("missing", "0", "1", 66);
+    seek("base.mcap", "2", "1", 64);
     for (a, b, side) in [
         ("base.mcap", "half.mcap", "candidate"),
         ("half.mcap", "base.mcap", "baseline"),
@@ -82,6 +123,8 @@ fn demo_from_files() {
         let verdict = run(&["compare", a, b], 2);
         assert_eq!(verdict["verdict"], "Inconclusive");
         assert_eq!(verdict["findings"], json!([]));
+        assert_eq!(verdict["matched_ids"], json!([]));
+        assert_eq!(verdict["first_divergence"], Value::Null);
         assert!(verdict["reason"]
             .as_str()
             .unwrap()

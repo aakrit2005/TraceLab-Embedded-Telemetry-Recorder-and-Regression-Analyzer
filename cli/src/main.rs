@@ -3,7 +3,9 @@ use serde_json::json;
 use std::io::ErrorKind;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use tracelab_core::record::{read_recording, read_with_library, write_recording, Session, PROFILE};
+use tracelab_core::record::{
+    read_recording, read_window, read_with_library, write_recording, Session, PROFILE,
+};
 use tracelab_core::{
     chunk, compare_parsed, inconclusive, parse, simulate, Fault, Kind, Report, Scenario, Verdict,
 };
@@ -30,6 +32,12 @@ fn main() -> ExitCode {
         Arg::new(name)
             .required(true)
             .value_parser(value_parser!(PathBuf))
+    };
+    let bound = |name| {
+        Arg::new(name)
+            .long(name)
+            .required(true)
+            .value_parser(value_parser!(u64))
     };
     let command = Command::new("tracelab")
         .subcommand_required(true)
@@ -62,6 +70,13 @@ fn main() -> ExitCode {
                 .arg(path("PATH")),
         )
         .subcommand(
+            Command::new("seek")
+                .about("Read events in file order for host times [start-us, end-us)")
+                .arg(path("PATH"))
+                .arg(bound("start-us"))
+                .arg(bound("end-us")),
+        )
+        .subcommand(
             Command::new("compare")
                 .about("Compare two recordings")
                 .arg(path("BASELINE"))
@@ -82,6 +97,7 @@ fn main() -> ExitCode {
     match name {
         "simulate" => run_simulator(args),
         "inspect" => inspect(args),
+        "seek" => seek(args),
         "compare" => compare(args),
         _ => unreachable!(),
     }
@@ -130,20 +146,46 @@ fn run_simulator(args: &ArgMatches) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+fn read_error(e: std::io::Error) -> ExitCode {
+    let code = if e.kind() == ErrorKind::NotFound {
+        66
+    } else {
+        65
+    };
+    fail(code, e)
+}
+
+fn seek(args: &ArgMatches) -> ExitCode {
+    let path = args.get_one::<PathBuf>("PATH").unwrap();
+    let start = *args.get_one::<u64>("start-us").unwrap();
+    let end = *args.get_one::<u64>("end-us").unwrap();
+    if start > end {
+        return fail(64, "start is after end");
+    }
+    let (session, p) = match read_window(path, start, end) {
+        Ok(data) => data,
+        Err(e) => return read_error(e),
+    };
+    let diagnostics: Vec<_> = p
+        .diagnostics
+        .iter()
+        .map(|d| json!({"arrival":d.arrival, "host_us":d.host_us, "reason":d.reason, "raw":d.raw}))
+        .collect();
+    println!(
+        "{}",
+        json!({
+            "session":session, "raws":p.raws, "diagnostics":diagnostics,
+            "dropped_diagnostics":p.dropped_diagnostics
+        })
+    );
+    ExitCode::SUCCESS
+}
+
 fn inspect(args: &ArgMatches) -> ExitCode {
     let path = args.get_one::<PathBuf>("PATH").unwrap();
     let (library, session, p) = match read_with_library(path) {
         Ok(data) => data,
-        Err(e) => {
-            return fail(
-                if e.kind() == ErrorKind::NotFound {
-                    66
-                } else {
-                    65
-                },
-                e,
-            )
-        }
+        Err(e) => return read_error(e),
     };
     let mut counts = std::collections::BTreeMap::new();
     for raw in &p.raws {

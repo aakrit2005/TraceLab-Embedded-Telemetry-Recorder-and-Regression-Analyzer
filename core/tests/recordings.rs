@@ -3,8 +3,8 @@ use std::{
     env, fs,
     path::{Path, PathBuf},
 };
-use tracelab_core::record::{read_recording, write_recording, Session, PROFILE};
-use tracelab_core::{chunk, parse, simulate, Fault, Parsed, Scenario};
+use tracelab_core::record::{read_recording, read_window, write_recording, Session, PROFILE};
+use tracelab_core::{chunk, parse, simulate, Fault, Kind, Parsed, Raw, Scenario};
 
 struct Temp(PathBuf);
 impl Temp {
@@ -48,11 +48,18 @@ fn all_prefixes_and_single_byte_mutations() {
     for i in 0..bytes.len() {
         fs::write(&path, &bytes[..i]).unwrap();
         assert!(read_recording(&path).is_err(), "accepted prefix {i}");
+        assert!(
+            read_window(&path, 0, u64::MAX).is_err(),
+            "sought in prefix {i}"
+        );
         for mask in [0x01, 0xff] {
             bytes[i] ^= mask;
             fs::write(&path, &bytes).unwrap();
             if let Ok(found) = read_recording(&path) {
                 assert_eq!(found, expected, "changed result at {i} xor {mask}");
+            }
+            if let Ok(found) = read_window(&path, 0, u64::MAX) {
+                assert_eq!(found, expected, "changed window at {i} xor {mask}");
             }
             bytes[i] ^= mask;
         }
@@ -85,8 +92,71 @@ fn recordings_preserve_arrival_order_and_evidence() {
             source: "test • device\nsource".into(),
         };
         write_recording(&path, &p, &s).unwrap();
-        assert_eq!(read_recording(&path).unwrap(), (s, p));
+        let reopened = read_recording(&path).unwrap();
+        assert_eq!(read_window(&path, 0, u64::MAX).unwrap(), reopened);
+        assert_eq!(reopened, (s, p));
     }
+}
+
+#[test]
+fn windows_keep_file_order_and_skip_unrelated_chunks() {
+    let dir = Temp::new("seek");
+    let path = dir.0.join("times.mcap");
+    let mut p = Parsed::default();
+    for id in 0..40 {
+        let host = match id {
+            8 | 31 => 200,
+            9 => 202,
+            10 => 201,
+            11 => 203,
+            _ => 1000 + u64::from(id),
+        };
+        let celsius = if id == 8 { -0.0 } else { f64::from(id) / 7.0 };
+        p.raws.push(Raw::device(
+            id,
+            id * 10,
+            host,
+            Kind::Reading { id, celsius },
+        ));
+    }
+    write_recording(&path, &p, &session()).unwrap();
+    let window = read_window(&path, 200, 203).unwrap();
+    assert_eq!(
+        window.1.raws,
+        [p.raws[8], p.raws[9], p.raws[10], p.raws[31]]
+    );
+    let Kind::Reading { celsius, .. } = window.1.raws[0].kind else {
+        panic!()
+    };
+    assert_eq!(celsius.to_bits(), (-0.0_f64).to_bits());
+    for (start, end) in [(200, 200), (0, 200), (204, 1000), (1040, u64::MAX)] {
+        assert_eq!(read_window(&path, start, end).unwrap().1, Parsed::default());
+    }
+    assert!(read_window(&path, 203, 200).is_err());
+
+    // A full scan, even one filtering messages by timestamp, would hit this bad CRC.
+    let mut bytes = fs::read(&path).unwrap();
+    let key = br#""seq":18,"#;
+    let at = bytes.windows(key.len()).position(|b| b == key).unwrap();
+    bytes[at] ^= 1;
+    fs::write(&path, bytes).unwrap();
+    assert!(read_recording(&path).is_err());
+    assert!(read_window(&path, 1018, 1019).is_err());
+    assert_eq!(read_window(&path, 200, 203).unwrap(), window);
+}
+
+#[test]
+fn window_preserves_diagnostics_at_their_relative_positions() {
+    let dir = Temp::new("mixed");
+    let path = dir.0.join("noise.mcap");
+    let p = parse(&[(1, b"0,0,BOOT\n"), (2, b"bad\n1,5,READY\nbad\n")], 3);
+    write_recording(&path, &p, &session()).unwrap();
+    let (_, found) = read_window(&path, 2, 3).unwrap();
+    assert_eq!(found.raws, [p.raws[1]]);
+    assert_eq!(found.diagnostics.len(), 2);
+    assert_eq!(found.diagnostics[0].arrival, 0);
+    assert_eq!(found.diagnostics[1].arrival, 2);
+    assert_eq!(found.diagnostics[1].raw, b"bad");
 }
 
 #[test]
