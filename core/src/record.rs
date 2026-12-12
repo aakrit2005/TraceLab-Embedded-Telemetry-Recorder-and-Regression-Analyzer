@@ -1,4 +1,8 @@
-use crate::{parser::DIAGNOSTIC_LIMIT, Diagnostic, Parsed, Raw};
+use crate::{
+    parser::DIAGNOSTIC_LIMIT,
+    samples::{self, Batch},
+    Diagnostic, Parsed, Raw,
+};
 use mcap::records::MessageHeader;
 use mcap::sans_io::{LinearReadEvent, LinearReader, LinearReaderOptions};
 use serde::{Deserialize, Serialize};
@@ -60,8 +64,47 @@ impl Drop for TempFile {
     }
 }
 
+// The benchmark child can interrupt the real file write or observe flush boundaries.
+// Normal core and CLI builds use File directly.
+#[cfg(feature = "bench-recovery")]
+#[doc(hidden)]
+pub mod hooks {
+    use super::*;
+    use std::{io::Write, sync::OnceLock};
+    pub static WRITE: OnceLock<fn(&mut File, &[u8])> = OnceLock::new();
+    pub static FLUSH: OnceLock<fn(bool)> = OnceLock::new();
+
+    pub(super) struct Output(pub File);
+    impl Write for Output {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            if let Some(probe) = WRITE.get() {
+                probe(&mut self.0, bytes);
+            }
+            self.0.write(bytes)
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            self.0.flush()
+        }
+    }
+    impl Seek for Output {
+        fn seek(&mut self, from: SeekFrom) -> io::Result<u64> {
+            self.0.seek(from)
+        }
+    }
+    impl Output {
+        pub(super) fn sync_all(&self) -> io::Result<()> {
+            self.0.sync_all()
+        }
+    }
+}
+
+#[cfg(feature = "bench-recovery")]
+use hooks::Output;
+#[cfg(not(feature = "bench-recovery"))]
+type Output = File;
+
 pub(crate) struct Recording {
-    writer: mcap::Writer<File>,
+    writer: mcap::Writer<Output>,
     sync_file: Option<File>,
     target: PathBuf,
     tmp: TempFile,
@@ -94,6 +137,8 @@ impl Recording {
             renamed: false,
         };
         let sync_file = samples.then(|| file.try_clone()).transpose()?;
+        #[cfg(feature = "bench-recovery")]
+        let file = Output(file);
         let mut writer = mcap::WriteOptions::new()
             .profile(PROFILE)
             .library(LIBRARY)
@@ -150,7 +195,16 @@ impl Recording {
     }
 
     pub(crate) fn flush(&mut self) -> io::Result<()> {
-        self.writer.flush().map_err(Error::other)
+        #[cfg(feature = "bench-recovery")]
+        if let Some(probe) = hooks::FLUSH.get() {
+            probe(false);
+        }
+        self.writer.flush().map_err(Error::other)?;
+        #[cfg(feature = "bench-recovery")]
+        if let Some(probe) = hooks::FLUSH.get() {
+            probe(true);
+        }
+        Ok(())
     }
 
     pub(crate) fn sync(&self) -> io::Result<()> {
@@ -239,7 +293,7 @@ fn records(
         ..options
     });
     while let Some(event) = reader.next_event() {
-        match event.map_err(Error::other)? {
+        match event.map_err(|e| Error::new(ErrorKind::InvalidData, e))? {
             LinearReadEvent::ReadRequest(_) => {
                 let n = input.read(reader.insert(64 * 1024))?;
                 reader.notify_read(n);
@@ -378,14 +432,8 @@ fn read(path: &Path, window: Option<Range<u64>>) -> Result<(String, Session, Par
     Ok((library, session, parsed))
 }
 
-pub(crate) fn read_messages(
-    path: &Path,
-    window: Option<&Range<u64>>,
-    file_limit: u64,
-    record_limit: usize,
-    mut visit: impl FnMut(u16, u64, &[u8]) -> io::Result<()>,
-) -> io::Result<(String, Session)> {
-    let mut file = File::open(path)?;
+fn open_recording(path: &Path, file_limit: u64) -> io::Result<(File, u64)> {
+    let file = File::open(path)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() {
         return Err(invalid("not a regular file"));
@@ -396,91 +444,229 @@ pub(crate) fn read_messages(
             format!("file exceeds {} MiB", file_limit / (1024 * 1024)),
         ));
     }
+    Ok((file, metadata.len()))
+}
+
+#[derive(Default)]
+struct Messages {
+    library: Option<String>,
+    session: Option<Session>,
+    sample_channel: bool,
+    footer: bool,
+    allow_gap: bool,
+    next: u32,
+}
+
+impl Messages {
+    fn accept(
+        &mut self,
+        opcode: u8,
+        mut data: &[u8],
+        mut visit: impl FnMut(u16, u64, &[u8]) -> io::Result<()>,
+    ) -> io::Result<()> {
+        match opcode {
+            0x01 => {
+                if self.library.is_some() || string(&mut data)? != PROFILE {
+                    return Err(invalid("unsupported MCAP header or profile"));
+                }
+                self.library = Some(string(&mut data)?.to_owned());
+                if !data.is_empty() {
+                    return Err(invalid("trailing header data"));
+                }
+            }
+            0x02 => self.footer = true,
+            0x04 if u16::from_le_bytes(take(&mut data)?) == 3 => {
+                // ID 3 by itself could be an unrelated channel in an older file.
+                self.sample_channel = u16::from_le_bytes(take(&mut data)?) == 0
+                    && string(&mut data)? == "tracelab/samples"
+                    && string(&mut data)? == "json";
+            }
+            0x05 => {
+                if self.library.is_none() {
+                    return Err(invalid("unexpected message"));
+                }
+                let channel = u16::from_le_bytes(take(&mut data)?);
+                let seq = u32::from_le_bytes(take(&mut data)?);
+                let log = u64::from_le_bytes(take(&mut data)?);
+                let publish = u64::from_le_bytes(take(&mut data)?);
+                if channel == 1 && seq as usize > MAX_EVENTS {
+                    return Err(invalid("too many events"));
+                }
+                if seq < self.next
+                    || (!self.allow_gap && seq != self.next)
+                    || log != publish
+                    || log % 1000 != 0
+                {
+                    return Err(invalid("invalid message sequence or time"));
+                }
+                let next = seq
+                    .checked_add(1)
+                    .ok_or_else(|| invalid("too many messages"))?;
+                self.allow_gap = false;
+                match channel {
+                    2 if self.session.is_none() => {
+                        self.session = Some(serde_json::from_slice(data)?)
+                    }
+                    2 => return Err(invalid("duplicate session")),
+                    1 | 3 if self.session.is_none() => {
+                        return Err(invalid("message before session"))
+                    }
+                    1 => visit(channel, log / 1000, data)?,
+                    3 if self.sample_channel => visit(channel, log / 1000, data)?,
+                    _ => return Err(invalid("unknown channel")),
+                }
+                self.next = next;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+}
+
+pub(crate) fn read_messages(
+    path: &Path,
+    window: Option<&Range<u64>>,
+    file_limit: u64,
+    record_limit: usize,
+    mut visit: impl FnMut(u16, u64, &[u8]) -> io::Result<()>,
+) -> io::Result<(String, Session)> {
+    let (mut file, len) = open_recording(path, file_limit)?;
     let ranges = match window {
         Some(times) => indexed_ranges(&mut file, times, record_limit)?,
-        None => vec![(0..metadata.len(), false)],
+        None => vec![(0..len, false)],
     };
-    let mut library = None;
-    let mut session = None;
-    let mut sample_channel = false;
-    let mut footer = false;
-    let mut next = 0u32;
-    for (range, mut allow_gap) in ranges {
-        let before = next;
+    let mut messages = Messages::default();
+    for (range, allow_gap) in ranges {
+        messages.allow_gap = allow_gap;
+        let before = messages.next;
         let options = LinearReaderOptions::default()
             .with_skip_start_magic(range.start != 0)
             .with_skip_end_magic(window.is_some())
             .with_validate_data_section_crc(window.is_none());
         file.seek(SeekFrom::Start(range.start))?;
         let mut part = (&mut file).take(range.end - range.start);
-        records(&mut part, options, record_limit, |opcode, mut data| {
-            match opcode {
-                0x01 => {
-                    if library.is_some() || string(&mut data)? != PROFILE {
-                        return Err(invalid("unsupported MCAP header or profile"));
-                    }
-                    library = Some(string(&mut data)?.to_owned());
-                    if !data.is_empty() {
-                        return Err(invalid("trailing header data"));
-                    }
-                }
-                0x02 => footer = true,
-                0x04 if u16::from_le_bytes(take(&mut data)?) == 3 => {
-                    // ID 3 by itself could be an unrelated channel in an older file.
-                    sample_channel = u16::from_le_bytes(take(&mut data)?) == 0
-                        && string(&mut data)? == "tracelab/samples"
-                        && string(&mut data)? == "json";
-                }
-                0x05 => {
-                    if library.is_none() {
-                        return Err(invalid("unexpected message"));
-                    }
-                    let channel = u16::from_le_bytes(take(&mut data)?);
-                    let seq = u32::from_le_bytes(take(&mut data)?);
-                    let log = u64::from_le_bytes(take(&mut data)?);
-                    let publish = u64::from_le_bytes(take(&mut data)?);
-                    if channel == 1 && seq as usize > MAX_EVENTS {
-                        return Err(invalid("too many events"));
-                    }
-                    if seq < next
-                        || (!allow_gap && seq != next)
-                        || log != publish
-                        || log % 1000 != 0
-                    {
-                        return Err(invalid("invalid message sequence or time"));
-                    }
-                    next = seq
-                        .checked_add(1)
-                        .ok_or_else(|| invalid("too many messages"))?;
-                    allow_gap = false;
-                    match channel {
-                        2 if session.is_none() => session = Some(serde_json::from_slice(data)?),
-                        2 => return Err(invalid("duplicate session")),
-                        1 | 3 if session.is_none() => {
-                            return Err(invalid("message before session"))
-                        }
-                        1 => visit(channel, log / 1000, data)?,
-                        3 if sample_channel => visit(channel, log / 1000, data)?,
-                        _ => return Err(invalid("unknown channel")),
-                    }
-                }
-                _ => {}
-            }
-            Ok(())
+        records(&mut part, options, record_limit, |opcode, data| {
+            messages.accept(opcode, data, &mut visit)
         })?;
         if part.limit() != 0 {
             return Err(invalid("truncated recording"));
         }
         // A damaged chunk opcode could otherwise be skipped as an unrelated record.
-        if window.is_some() && next == before {
+        if window.is_some() && messages.next == before {
             return Err(invalid("indexed chunk has no messages"));
         }
     }
-    if window.is_none() && !footer {
+    if window.is_none() && !messages.footer {
         return Err(invalid("missing footer"));
     }
     Ok((
-        library.ok_or_else(|| invalid("missing header"))?,
-        session.ok_or_else(|| invalid("missing session"))?,
+        messages.library.ok_or_else(|| invalid("missing header"))?,
+        messages.session.ok_or_else(|| invalid("missing session"))?,
     ))
+}
+
+#[derive(Debug, Serialize, PartialEq, Eq)]
+pub struct PrefixSummary {
+    pub batches: u64,
+    pub samples: u64,
+    pub last_sequence: Option<u32>,
+    pub stop_reason: String,
+    pub complete: bool,
+    /// None if the interruption preceded the first verified session message.
+    pub source: Option<String>,
+}
+
+/// Experimental, in file order. Content damage ends the prefix. I/O failures propagate.
+/// A missing trailer never invalidates batches from earlier verified chunks.
+pub fn scan_prefix(path: &Path, mut visit: impl FnMut(&Batch)) -> io::Result<PrefixSummary> {
+    let (file, len) = open_recording(path, samples::MAX_FILE_BYTES)?;
+    let mut messages = Messages::default();
+    let mut next = std::collections::HashMap::new();
+    let (mut batches, mut count) = (0, 0);
+    let mut data_end = false;
+    // Frame the entire chunk first. A torn header, partial compressed frame or
+    // missing CRC must never turn into a stream of unverified messages.
+    let outer = LinearReaderOptions::default()
+        .with_emit_chunks(true)
+        .with_validate_data_section_crc(true);
+    let result = records(
+        file.take(len),
+        outer,
+        samples::MAX_RECORD_BYTES,
+        |op, data| {
+            if op != 0x06 && data.len() > 1024 * 1024 {
+                return Err(invalid("oversized metadata record"));
+            }
+            match op {
+                0x01 if messages.library.is_none() => {
+                    messages.accept(op, data, |_, _, _| Err(invalid("unexpected message")))
+                }
+                _ if messages.library.is_none() => Err(invalid("missing header")),
+                0x06 if !data_end => {
+                    let mut fields = data;
+                    take::<16>(&mut fields)?;
+                    let size = u64::from_le_bytes(take(&mut fields)?);
+                    if size > samples::MAX_RECORD_BYTES as u64 || take::<4>(&mut fields)? == [0; 4]
+                    {
+                        return Err(invalid("oversized chunk or missing chunk CRC"));
+                    }
+                    let plain = string(&mut fields)?.is_empty();
+                    let stored = u64::from_le_bytes(take(&mut fields)?);
+                    if stored != fields.len() as u64 || (plain && stored != size) {
+                        return Err(invalid("inconsistent chunk length"));
+                    }
+                    // Reuse LinearReader's bounded decompression and prevalidation on
+                    // this one record, with no following bytes an inner length could consume.
+                    let length = (data.len() as u64).to_le_bytes();
+                    let frame = std::slice::from_ref(&op)
+                        .chain(length.as_slice())
+                        .chain(data);
+                    let inner = LinearReaderOptions::default()
+                        .with_skip_start_magic(true)
+                        .with_skip_end_magic(true);
+                    records(frame, inner, samples::MAX_RECORD_BYTES, |code, payload| {
+                        if !matches!(code, 0x03..=0x05) {
+                            return Err(invalid("unexpected chunk record"));
+                        }
+                        messages.accept(code, payload, |channel, us, data| {
+                            let batch = samples::decode(channel, us, data)?;
+                            samples::advance(&mut next, &batch)?;
+                            visit(&batch);
+                            batches += 1;
+                            count += batch.values.len() as u64;
+                            Ok(())
+                        })
+                    })
+                }
+                0x07 if !data_end => Ok(()),
+                0x0f if !data_end && data.len() == 4 => {
+                    data_end = true;
+                    Ok(())
+                }
+                0x03 | 0x04 | 0x08 | 0x0b | 0x0e if data_end => Ok(()),
+                0x02 if data_end && data.len() == 20 => {
+                    messages.footer = true;
+                    Ok(())
+                }
+                _ => Err(invalid("unexpected top-level record")),
+            }
+        },
+    );
+    let complete = result.is_ok() && messages.footer && messages.session.is_some();
+    let stop_reason = match result {
+        Err(e) if matches!(e.kind(), ErrorKind::InvalidData | ErrorKind::UnexpectedEof) => {
+            e.to_string()
+        }
+        Err(e) => return Err(e),
+        Ok(()) if !complete => "missing session or footer".into(),
+        Ok(()) => "complete".into(),
+    };
+    Ok(PrefixSummary {
+        batches,
+        samples: count,
+        last_sequence: messages.next.checked_sub(1),
+        stop_reason,
+        complete,
+        source: messages.session.map(|s| s.source),
+    })
 }

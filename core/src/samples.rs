@@ -10,8 +10,8 @@ use std::{
 
 pub const MAX_BATCH_VALUES: usize = 4096;
 pub const MAX_BATCH_SPAN_US: u64 = 1_000_000;
-const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024 * 1024;
-const MAX_RECORD_BYTES: usize = 16 * 1024 * 1024;
+pub(crate) const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024 * 1024;
+pub(crate) const MAX_RECORD_BYTES: usize = 16 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -131,7 +131,7 @@ impl Batch {
     }
 }
 
-fn advance(next: &mut HashMap<u16, u64>, batch: &Batch) -> io::Result<()> {
+pub(crate) fn advance(next: &mut HashMap<u16, u64>, batch: &Batch) -> io::Result<()> {
     let index = next.entry(batch.stream).or_default();
     if *index != batch.first {
         return Err(invalid("non-contiguous sample index"));
@@ -193,6 +193,18 @@ impl SampleWriter {
     }
 }
 
+pub(crate) fn decode(channel: u16, us: u64, data: &[u8]) -> io::Result<Batch> {
+    if channel != 3 {
+        return Err(invalid("expected sample batch"));
+    }
+    let Payload::Batch(batch): Payload<Batch> = serde_json::from_slice(data)?;
+    if batch.start_us != us {
+        return Err(invalid("batch timestamp mismatch"));
+    }
+    batch.validate()?;
+    Ok(batch)
+}
+
 fn read_batches(
     path: &Path,
     window: Option<&Range<u64>>,
@@ -204,14 +216,7 @@ fn read_batches(
         MAX_FILE_BYTES,
         MAX_RECORD_BYTES,
         |channel, us, data| {
-            if channel != 3 {
-                return Err(invalid("expected sample batch"));
-            }
-            let Payload::Batch(batch): Payload<Batch> = serde_json::from_slice(data)?;
-            if batch.start_us != us {
-                return Err(invalid("batch timestamp mismatch"));
-            }
-            batch.validate()?;
+            let batch = decode(channel, us, data)?;
             visit(&batch)
         },
     )?;

@@ -6,7 +6,7 @@ rust-version = "1.88"
 publish = false
 
 [dependencies]
-tracelab-core = { path = "../core" }
+tracelab-core = { path = "../core", features = ["bench-recovery"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 clap = { version = "4", default-features = false, features = ["std", "help", "usage", "error-context"] }

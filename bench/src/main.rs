@@ -1,4 +1,6 @@
+mod kill;
 mod linux;
+mod recovery;
 mod text;
 
 use clap::{value_parser, Arg, ArgAction, Command};
@@ -147,7 +149,7 @@ fn measure(run: &Run, path: &Path, report: &mut Value) -> io::Result<bool> {
             input,
             seconds,
             start,
-            &mut capture,
+            |b| capture.submit(b),
             &mut generated,
             &mut late,
             report,
@@ -303,8 +305,55 @@ fn execute() -> io::Result<bool> {
                         .action(ArgAction::SetTrue),
                 ),
         )
+        .subcommand(
+            Command::new("recover")
+                .arg(
+                    Arg::new("src")
+                        .required(true)
+                        .value_parser(value_parser!(PathBuf)),
+                )
+                .arg(
+                    Arg::new("dst")
+                        .required(true)
+                        .value_parser(value_parser!(PathBuf)),
+                ),
+        )
+        .subcommand(Command::new("recover-matrix"))
+        .subcommand(Command::new("kill-run"))
+        .subcommand(
+            Command::new("kill-child")
+                .hide(true)
+                .arg(
+                    Arg::new("scenario")
+                        .required(true)
+                        .value_parser(["direct", "text", "low"]),
+                )
+                .arg(
+                    Arg::new("out")
+                        .required(true)
+                        .value_parser(value_parser!(PathBuf)),
+                )
+                .arg(Arg::new("die-at").long("die-at")),
+        )
         .get_matches();
     let (cmd, args) = args.subcommand().unwrap();
+    let path = |key| args.get_one::<PathBuf>(key).unwrap().as_path();
+    match cmd {
+        "recover" => {
+            println!("{}", recovery::recover(path("src"), path("dst"))?);
+            return Ok(true);
+        }
+        "recover-matrix" => return recovery::matrix(),
+        "kill-run" => return kill::run(),
+        "kill-child" => {
+            return kill::child(
+                args.get_one::<String>("scenario").unwrap(),
+                path("out"),
+                args.get_one::<String>("die-at"),
+            )
+        }
+        _ => {}
+    }
     let number = |name| *args.get_one::<u64>(name).unwrap();
     let mut run = Run {
         seconds: number("seconds"),

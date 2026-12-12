@@ -12,8 +12,7 @@ use std::{
     time::{Duration, Instant},
 };
 use tracelab_core::{
-    capture::CaptureHandle,
-    samples::{read_samples_window, RegularBatcher},
+    samples::{read_samples_window, Batch, RegularBatcher},
     Kind, Parser,
 };
 
@@ -36,7 +35,7 @@ impl Input {
     }
 }
 
-fn draw(seed: &mut u64) -> u64 {
+pub fn draw(seed: &mut u64) -> u64 {
     *seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
     *seed >> 16
 }
@@ -52,7 +51,7 @@ struct Ingest {
 fn ingest(
     rx: Receiver<(u64, Vec<u8>)>,
     received: &AtomicU64,
-    capture: &mut CaptureHandle,
+    mut submit: impl FnMut(Batch) -> io::Result<()> + Send,
     start: Instant,
     total: u64,
 ) -> io::Result<Ingest> {
@@ -84,7 +83,7 @@ fn ingest(
             }
             next = next.max(seq + 1);
             if let Some(batch) = batches.push(id as u16, u64::from(tick), celsius) {
-                result = capture.submit(batch);
+                result = submit(batch);
             }
         });
         result?;
@@ -94,7 +93,7 @@ fn ingest(
     counts.dropped_diagnostics = dropped;
     counts.lost_lines += total.saturating_sub(next);
     for batch in batches.flush() {
-        capture.submit(batch)?;
+        submit(batch)?;
     }
     Ok(counts)
 }
@@ -103,7 +102,7 @@ pub fn feed(
     input: Input,
     seconds: u64,
     start: Instant,
-    capture: &mut CaptureHandle,
+    submit: impl FnMut(Batch) -> io::Result<()> + Send,
     generated: &mut Check,
     late: &mut Duration,
     report: &mut Value,
@@ -119,7 +118,7 @@ pub fn feed(
     let mut source = RegularBatcher::new();
     let counts = thread::scope(|scope| -> io::Result<Ingest> {
         let (tx, rx) = sync_channel(BLOCKS);
-        let worker = scope.spawn(|| ingest(rx, &received, capture, start, total));
+        let worker = scope.spawn(|| ingest(rx, &received, submit, start, total));
         for slot in 1..=seconds * 100 {
             let deadline = start + Duration::from_millis(slot * 10);
             thread::sleep(deadline.saturating_duration_since(Instant::now()));

@@ -11,3 +11,6 @@ mcap = { version = "0.26", default-features = false }
 
 [dev-dependencies]
 proptest = { version = "1", default-features = false, features = ["std"] }
+
+[features]
+bench-recovery = ["mcap/lz4", "mcap/zstd"]

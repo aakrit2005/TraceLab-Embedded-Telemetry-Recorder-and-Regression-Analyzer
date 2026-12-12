@@ -515,3 +515,78 @@ fn sample_limits_are_separate_from_event_limits() {
         .to_string()
         .contains("file exceeds"));
 }
+
+#[test]
+fn prefix_preserves_complete_chunks_and_stops_at_damage() {
+    use tracelab_core::record::scan_prefix;
+    let Temp(ref path) = Temp::new("prefix");
+    let expected: Vec<_> = (0..6).map(|i| batch(3, i * 10, i * 100, 10, 10)).collect();
+    let mut writer = SampleWriter::create(path, &session(), 16384).unwrap();
+    for pair in expected.chunks(2) {
+        for b in pair {
+            writer.write(b).unwrap();
+        }
+        writer.flush().unwrap();
+    }
+    writer.finish().unwrap();
+    let bytes = fs::read(path).unwrap();
+    let check = |input: &[u8], count: usize, complete: bool| {
+        fs::write(path, input).unwrap();
+        let mut actual = Vec::new();
+        let summary = scan_prefix(path, |b| actual.push(b.clone())).unwrap();
+        assert_eq!(actual, expected[..count], "{summary:?}");
+        assert_eq!(
+            (summary.batches, summary.samples),
+            (count as u64, count as u64 * 10)
+        );
+        assert_eq!(summary.complete, complete, "{summary:?}");
+        assert_eq!(summary.last_sequence, (count > 0).then_some(count as u32));
+        if count > 0 {
+            assert_eq!(summary.source.as_deref(), Some("samples"));
+        }
+        if !complete {
+            assert!(!summary.stop_reason.is_empty());
+            assert!(scan(path).is_err());
+        }
+    };
+    check(&bytes, 6, true);
+    let mut offset = 8;
+    let mut n = 0;
+    while offset < bytes.len() - 8 {
+        let len = u64::from_le_bytes(bytes[offset + 1..offset + 9].try_into().unwrap()) as usize;
+        let end = offset + 9 + len;
+        if bytes[offset] == 6 {
+            check(&bytes[..end - 1], n, false);
+            let mut bad = bytes.clone();
+            bad[end - 1] ^= 1;
+            check(&bad, n, false);
+            bad[offset + 33..offset + 37].fill(0);
+            check(&bad, n, false);
+            n += 2;
+            check(&bytes[..end], n, false);
+            check(
+                &[&bytes[..end], b"garbage after a chunk"].concat(),
+                n,
+                false,
+            );
+        }
+        offset = end;
+    }
+    assert_eq!(n, 6);
+    check(&[&bytes[..], b"garbage"].concat(), 6, false);
+}
+
+#[test]
+fn prefix_stops_on_first_invalid_message_even_with_good_crc() {
+    use tracelab_core::record::scan_prefix;
+    let Temp(ref path) = Temp::new("prefix-gap");
+    let good = r#"{"t":"batch","stream":3,"first":0,"start_us":0,"interval_us":1,"values":[1.0],"missing":[]}"#;
+    let next = good.replace(r#""first":0"#, r#""first":1"#);
+    for bad in [(2, good), (3, next.as_str()), (2, "{")] {
+        fixture(path, &[(1, good), bad, (3, &next)]);
+        let mut n = 0;
+        let prefix = scan_prefix(path, |_| n += 1).unwrap();
+        assert_eq!((n, prefix.last_sequence, prefix.samples), (1, Some(1), 1));
+        assert!(!prefix.complete);
+    }
+}
