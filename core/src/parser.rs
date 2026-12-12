@@ -1,13 +1,17 @@
 use super::{compare_raw, inconclusive, Kind, Raw, Report, Status};
 
 const LINE_LIMIT: usize = 64 * 1024;
-const DIAGNOSTIC_LIMIT: usize = 100;
+pub(crate) const DIAGNOSTIC_LIMIT: usize = 100;
 
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Diagnostic {
     pub host_us: u64,
-    pub reason: &'static str,
+    pub reason: String,
     pub raw: Vec<u8>,
+    // Preserve interleaving even when many messages share a block timestamp.
+    #[serde(skip)]
+    pub arrival: usize,
 }
 
 #[derive(Debug, Default, PartialEq)]
@@ -22,7 +26,8 @@ impl Parsed {
         if self.diagnostics.len() < DIAGNOSTIC_LIMIT {
             self.diagnostics.push(Diagnostic {
                 host_us,
-                reason,
+                reason: reason.into(),
+                arrival: self.raws.len() + self.diagnostics.len(),
                 raw: bytes[..bytes.len().min(64)].to_vec(),
             });
         } else {

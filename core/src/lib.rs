@@ -1,8 +1,9 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
 mod clock;
 mod parser;
+pub mod record;
 mod sim;
 pub use clock::{compare_raw, resolve, Raw};
 pub use parser::{compare_parsed, parse, Diagnostic, Parsed};
@@ -14,7 +15,8 @@ pub struct Event {
     pub kind: Kind,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub enum Kind {
     Boot,
     SensorReady,
@@ -23,7 +25,8 @@ pub enum Kind {
     CaptureStatus(Status),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub enum Status {
     Complete,
     Interrupted,
@@ -204,7 +207,7 @@ fn observe(events: &[Event], required: Option<&[Sample]>) -> Result<Run, &'stati
     })
 }
 
-fn inconclusive(reason: String) -> Report {
+pub fn inconclusive(reason: String) -> Report {
     Report {
         verdict: Verdict::Inconclusive,
         reason: Some(reason),

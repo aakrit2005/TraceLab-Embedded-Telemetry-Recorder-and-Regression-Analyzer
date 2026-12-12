@@ -1,3 +1,4 @@
+#[allow(dead_code)]
 #[path = "../src/main.rs"]
 mod cli;
 
@@ -185,7 +186,7 @@ fn main() -> ExitCode {
         .unwrap();
     assert_eq!(cli.status.code(), Some(64));
     assert!(cli.stdout.is_empty());
-    assert_eq!(cli.stderr, b"no input source in this build\n");
+    assert!(String::from_utf8_lossy(&cli.stderr).contains("Usage:"));
     println!("no input (exit 64) ... ok");
 
     let delayed = json!({

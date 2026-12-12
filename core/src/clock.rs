@@ -1,6 +1,7 @@
 use super::{compare, inconclusive, Event, Kind, Report, DEMO};
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Raw {
     pub seq: Option<u32>,
     pub tick_us: Option<u32>,

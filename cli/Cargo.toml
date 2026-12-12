@@ -6,6 +6,7 @@ edition = "2021"
 [dependencies]
 tracelab-core = { path = "../core" }
 serde_json = "1"
+clap = { version = "4", default-features = false, features = ["std", "help", "usage", "error-context"] }
 
 [[bin]]
 name = "tracelab"
