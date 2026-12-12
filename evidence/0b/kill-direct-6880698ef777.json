@@ -1,0 +1,724 @@
+{
+  "evidence": "evidence/0b/kill-direct-6880698ef777.json",
+  "experiment": "kill-direct",
+  "git_revision": "6880698ef777fac7c01472f8fb25408ba047a03b",
+  "integrity": true,
+  "machine": {
+    "available_cpus": 9,
+    "cores_per_socket": 9,
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "kernel": "6.18.64 x86_64",
+    "load_average_at_start": 1.81,
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "power_mode": "unavailable",
+    "ram": "10206448 kB",
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "storage": {
+      "device": "/dev/vdb",
+      "filesystem": "ext4",
+      "free_bytes": 17453830144,
+      "type": "virtual block device, backing medium unavailable"
+    },
+    "measurement_host": "cloud VM"
+  },
+  "max_stream_loss_ms": {
+    "median": 200.0,
+    "p95": 300.0,
+    "worst": 300.0
+  },
+  "release": true,
+  "runs": [
+    {
+      "die_at": null,
+      "elapsed_us": 10323631,
+      "file_bytes": 3381925,
+      "integrity": true,
+      "last_flush_us": 10250594,
+      "last_text_submit_us": null,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 1.81,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 17453830144,
+          "type": "virtual block device, backing medium unavailable"
+        },
+        "measurement_host": "cloud VM"
+      },
+      "offset_us": 10322518,
+      "prefix": {
+        "batches": 412,
+        "complete": false,
+        "last_sequence": 412,
+        "samples": 515000,
+        "source": "direct",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T22:44:48Z",
+      "streams": [
+        {
+          "accepted_last": 129999,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 128749,
+          "stream": 0
+        },
+        {
+          "accepted_last": 129999,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 128749,
+          "stream": 1
+        },
+        {
+          "accepted_last": 129999,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 128749,
+          "stream": 2
+        },
+        {
+          "accepted_last": 129999,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 128749,
+          "stream": 3
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 5771193,
+      "file_bytes": 1884849,
+      "integrity": true,
+      "last_flush_us": 5750421,
+      "last_text_submit_us": null,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 1.53,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 17453826048,
+          "type": "virtual block device, backing medium unavailable"
+        },
+        "measurement_host": "cloud VM"
+      },
+      "offset_us": 5770196,
+      "prefix": {
+        "batches": 232,
+        "complete": false,
+        "last_sequence": 232,
+        "samples": 290000,
+        "source": "direct",
+        "stop_reason": "MCAP file ended in the middle of a record"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T22:44:58Z",
+      "streams": [
+        {
+          "accepted_last": 72499,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 72499,
+          "stream": 0
+        },
+        {
+          "accepted_last": 72499,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 72499,
+          "stream": 1
+        },
+        {
+          "accepted_last": 72499,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 72499,
+          "stream": 2
+        },
+        {
+          "accepted_last": 72499,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 72499,
+          "stream": 3
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 5660362,
+      "file_bytes": 1852197,
+      "integrity": true,
+      "last_flush_us": 5500429,
+      "last_text_submit_us": null,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 1.41,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 17453826048,
+          "type": "virtual block device, backing medium unavailable"
+        },
+        "measurement_host": "cloud VM"
+      },
+      "offset_us": 5659021,
+      "prefix": {
+        "batches": 221,
+        "complete": false,
+        "last_sequence": 221,
+        "samples": 276250,
+        "source": "direct",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T22:45:04Z",
+      "streams": [
+        {
+          "accepted_last": 71249,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 69999,
+          "stream": 0
+        },
+        {
+          "accepted_last": 71249,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 68749,
+          "stream": 1
+        },
+        {
+          "accepted_last": 71249,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 68749,
+          "stream": 2
+        },
+        {
+          "accepted_last": 71249,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 68749,
+          "stream": 3
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 6635337,
+      "file_bytes": 2177827,
+      "integrity": true,
+      "last_flush_us": 6500447,
+      "last_text_submit_us": null,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 1.19,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 17453826048,
+          "type": "virtual block device, backing medium unavailable"
+        },
+        "measurement_host": "cloud VM"
+      },
+      "offset_us": 6633938,
+      "prefix": {
+        "batches": 261,
+        "complete": false,
+        "last_sequence": 261,
+        "samples": 326250,
+        "source": "direct",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T22:45:10Z",
+      "streams": [
+        {
+          "accepted_last": 83749,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 82499,
+          "stream": 0
+        },
+        {
+          "accepted_last": 83749,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 81249,
+          "stream": 1
+        },
+        {
+          "accepted_last": 83749,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 81249,
+          "stream": 2
+        },
+        {
+          "accepted_last": 83749,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 81249,
+          "stream": 3
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 7666197,
+      "file_bytes": 2503316,
+      "integrity": true,
+      "last_flush_us": 7500492,
+      "last_text_submit_us": null,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 1.1,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 17453826048,
+          "type": "virtual block device, backing medium unavailable"
+        },
+        "measurement_host": "cloud VM"
+      },
+      "offset_us": 7665642,
+      "prefix": {
+        "batches": 301,
+        "complete": false,
+        "last_sequence": 301,
+        "samples": 376250,
+        "source": "direct",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T22:45:16Z",
+      "streams": [
+        {
+          "accepted_last": 96249,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 94999,
+          "stream": 0
+        },
+        {
+          "accepted_last": 96249,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 93749,
+          "stream": 1
+        },
+        {
+          "accepted_last": 96249,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 93749,
+          "stream": 2
+        },
+        {
+          "accepted_last": 96249,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 93749,
+          "stream": 3
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 10506614,
+      "file_bytes": 3447050,
+      "integrity": true,
+      "last_flush_us": 10500391,
+      "last_text_submit_us": null,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 1.01,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 17453826048,
+          "type": "virtual block device, backing medium unavailable"
+        },
+        "measurement_host": "cloud VM"
+      },
+      "offset_us": 10506078,
+      "prefix": {
+        "batches": 421,
+        "complete": false,
+        "last_sequence": 421,
+        "samples": 526250,
+        "source": "direct",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T22:45:24Z",
+      "streams": [
+        {
+          "accepted_last": 132499,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 132499,
+          "stream": 0
+        },
+        {
+          "accepted_last": 132499,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 131249,
+          "stream": 1
+        },
+        {
+          "accepted_last": 132499,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 131249,
+          "stream": 2
+        },
+        {
+          "accepted_last": 132499,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 131249,
+          "stream": 3
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 7202987,
+      "file_bytes": 2340592,
+      "integrity": true,
+      "last_flush_us": 7000380,
+      "last_text_submit_us": null,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.78,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 17453826048,
+          "type": "virtual block device, backing medium unavailable"
+        },
+        "measurement_host": "cloud VM"
+      },
+      "offset_us": 7202126,
+      "prefix": {
+        "batches": 281,
+        "complete": false,
+        "last_sequence": 281,
+        "samples": 351250,
+        "source": "direct",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T22:45:35Z",
+      "streams": [
+        {
+          "accepted_last": 91249,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 88749,
+          "stream": 0
+        },
+        {
+          "accepted_last": 91249,
+          "loss_ms": 300.0,
+          "loss_samples": 3750,
+          "recovered_last": 87499,
+          "stream": 1
+        },
+        {
+          "accepted_last": 91249,
+          "loss_ms": 300.0,
+          "loss_samples": 3750,
+          "recovered_last": 87499,
+          "stream": 2
+        },
+        {
+          "accepted_last": 91249,
+          "loss_ms": 300.0,
+          "loss_samples": 3750,
+          "recovered_last": 87499,
+          "stream": 3
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 11910190,
+      "file_bytes": 3906909,
+      "integrity": true,
+      "last_flush_us": 11750434,
+      "last_text_submit_us": null,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.72,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 17453826048,
+          "type": "virtual block device, backing medium unavailable"
+        },
+        "measurement_host": "cloud VM"
+      },
+      "offset_us": 11909592,
+      "prefix": {
+        "batches": 472,
+        "complete": false,
+        "last_sequence": 472,
+        "samples": 590000,
+        "source": "direct",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T22:45:42Z",
+      "streams": [
+        {
+          "accepted_last": 149999,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 147499,
+          "stream": 0
+        },
+        {
+          "accepted_last": 149999,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 147499,
+          "stream": 1
+        },
+        {
+          "accepted_last": 149999,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 147499,
+          "stream": 2
+        },
+        {
+          "accepted_last": 149999,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 147499,
+          "stream": 3
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 4052888,
+      "file_bytes": 1332544,
+      "integrity": true,
+      "last_flush_us": 4000329,
+      "last_text_submit_us": null,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.61,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 17453826048,
+          "type": "virtual block device, backing medium unavailable"
+        },
+        "measurement_host": "cloud VM"
+      },
+      "offset_us": 4052087,
+      "prefix": {
+        "batches": 161,
+        "complete": false,
+        "last_sequence": 161,
+        "samples": 201250,
+        "source": "direct",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T22:45:54Z",
+      "streams": [
+        {
+          "accepted_last": 51249,
+          "loss_ms": 0.0,
+          "loss_samples": 0,
+          "recovered_last": 51249,
+          "stream": 0
+        },
+        {
+          "accepted_last": 51249,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 49999,
+          "stream": 1
+        },
+        {
+          "accepted_last": 51249,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 49999,
+          "stream": 2
+        },
+        {
+          "accepted_last": 51249,
+          "loss_ms": 100.0,
+          "loss_samples": 1250,
+          "recovered_last": 49999,
+          "stream": 3
+        }
+      ]
+    },
+    {
+      "die_at": null,
+      "elapsed_us": 8205192,
+      "file_bytes": 2665986,
+      "integrity": true,
+      "last_flush_us": 8000750,
+      "last_text_submit_us": null,
+      "machine": {
+        "available_cpus": 9,
+        "cores_per_socket": 9,
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "kernel": "6.18.64 x86_64",
+        "load_average_at_start": 0.56,
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "power_mode": "unavailable",
+        "ram": "10206448 kB",
+        "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+        "storage": {
+          "device": "/dev/vdb",
+          "filesystem": "ext4",
+          "free_bytes": 17453826048,
+          "type": "virtual block device, backing medium unavailable"
+        },
+        "measurement_host": "cloud VM"
+      },
+      "offset_us": 8203141,
+      "prefix": {
+        "batches": 321,
+        "complete": false,
+        "last_sequence": 321,
+        "samples": 401250,
+        "source": "direct",
+        "stop_reason": "record with opcode 06 length exceeds limit: `18446744073709551615`"
+      },
+      "signal": 9,
+      "started_utc": "2026-12-12T22:45:58Z",
+      "streams": [
+        {
+          "accepted_last": 103749,
+          "loss_ms": 200.0,
+          "loss_samples": 2500,
+          "recovered_last": 101249,
+          "stream": 0
+        },
+        {
+          "accepted_last": 103749,
+          "loss_ms": 300.0,
+          "loss_samples": 3750,
+          "recovered_last": 99999,
+          "stream": 1
+        },
+        {
+          "accepted_last": 103749,
+          "loss_ms": 300.0,
+          "loss_samples": 3750,
+          "recovered_last": 99999,
+          "stream": 2
+        },
+        {
+          "accepted_last": 103749,
+          "loss_ms": 300.0,
+          "loss_samples": 3750,
+          "recovered_last": 99999,
+          "stream": 3
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "capture": {
+      "chunk_size": 1048576,
+      "compression": "none",
+      "flush_ms": 250,
+      "queue_batches": 64,
+      "sync_ms": 1000
+    },
+    "compression": "none",
+    "goal_ms": 500,
+    "progress_ms": 10,
+    "samples_per_second": 50000,
+    "scenario": "direct",
+    "seed": 42,
+    "trials": 10
+  },
+  "started_utc": "2026-12-12T22:44:48Z",
+  "step": "0b.2",
+  "review_step": "0b.5",
+  "performance_status": "provisional",
+  "trial_selection": "Temporary copy of the recorded revision. The kill-run driver selected direct only and n=10. Unchanged trial logic, child, reader and settings.",
+  "driver_sha256": "4d71144366ca7f74872c2d7ee8856a9f0eca0d09c223de3924fecf653647ed2a"
+}

@@ -1,5 +1,68 @@
 # TraceLab 0b measurements
 
+## 0b.5 — Exit review
+
+**Both input paths passed integrity checks, and all ten direct recovery trials returned exact prefixes. The laptop chart check remains open.**
+
+> **Cloud VM · provisional.** This label applies to every measured performance figure in this README, including the preserved step sections. It supersedes earlier performance verdicts. **Laptop charts · pending.** Integrity and reproducibility are exact data checks.
+
+### Reference machine
+
+13 December 2026 IST · [6880698ef777](https://github.com/aakrit2005/Tracelab/commit/6880698ef777fac7c01472f8fb25408ba047a03b) · locked release build · Rust and Cargo 1.88.0 · MCAP 0.26.0. The Linux cloud VM exposed 9 AMD EPYC 7763 vCPUs, 9.73 GiB RAM and ext4 on a virtual block device (16.38 GiB free at the direct start). Physical storage and power mode were unavailable. OS was Debian 13 on 6.18.64 x86_64. Linux `/proc` supplied CPU and RSS. WebKitGTK runtime 2.54.3 was present. The desktop dependencies are pinned to Tauri 2.13.0 and its JS API 2.13.0. Node 24.24.0 was available.
+
+### Performance budget
+
+| Measure | Roadmap target | Measured on the cloud VM unless marked laptop | Pass/fail status | Source |
+| --- | --- | --- | --- | --- |
+| Engine ingest | 50,000 samples/s sustained | 90,000,000 in 1,800 s at 1×, 49,999.14/s including finish | Provisional | [direct](direct-paced-1x-6880698ef777.json) |
+| Text ingest | 2,500 lines/s sustained | 4,500,000 in 1,800 s, 2,499.98/s including finish, 4.00 CPU µs/line | Provisional | [text](text-plain-2500lps-1800s-6880698ef777.json) |
+| Text byte rate | ≤80,000 B/s | 92,222.28 B/s at the target rate, 36.889 B/line | Provisional | [text](text-plain-2500lps-1800s-6880698ef777.json) |
+| Integrity | Zero unexplained losses | Generated and scanned digests, counts and times agree. Zero losses and all 20 text window checks correct | Integrity true | [direct](direct-paced-1x-6880698ef777.json), [text](text-plain-2500lps-1800s-6880698ef777.json) |
+| Process-crash loss | Worst ≤500 ms per stream | Direct, 10 SIGKILLs, median 200 ms, p95 300 ms, worst 300 ms. Earlier text worst 1,001.6 ms, low rate 220 ms | Provisional | [10 direct kills](kill-direct-6880698ef777.json), [text](kill-text-964ce7353f13.json), [low](kill-low-964ce7353f13.json) |
+| Memory | Bounded, no growth after warm-up | RSS from 60 s to 1,800 s, direct 3,312 → 4,008 KiB (+696), text 3,268 → 2,592 KiB (-676) | Provisional | [direct](direct-paced-1x-6880698ef777.json), [text](text-plain-2500lps-1800s-6880698ef777.json) |
+| Warm seek | Four streams, 10 s, p95 <100 ms | Fastest of six, 127.49 ms with 256 KiB LZ4. The defaults with decimation took 144.18 ms at p95 | Provisional | [seek](seek-256k-lz4-7754ae3aaeba.json), [core query](query-window-a9731392cbbf.json) |
+| Chart responsiveness | ≥30 fps with four plots, visible-window p95 <100 ms | Laptop pending for one and four plots, including IPC, decode, draw and stalls over 50 ms | Pending | [Desktop runbook](../../app/RUN-ON-LAPTOP.md) |
+| Reproducibility | Identical digest across fragmentation | Same 150,000 lines in 6,000 and 22,927 blocks, both `5fcf893cecdc8237` | Identical | [plain](text-plain-2500lps-60s-f34b59382679.json), [fragmented](text-jitter-2500lps-60s-f34b59382679.json) |
+
+**Cloud VM · provisional.** The paced runs used seed 42 and ran sequentially. Capture plus finalization took 1,800.031 s direct and 1,800.016 s text. The rates including finish were 0.86 samples/s and 0.02 lines/s below the respective input rates. RSS at 25/50/75/100% was 3,060 / 3,048 / 3,444 / 4,008 KiB direct and 3,232 / 2,348 / 2,564 / 2,592 KiB text. Digests matched the previous 1,800 s runs for [direct (65ad829298bf4cce)](direct-paced-1x-00ede1c9525e-1800s-1.json) and [text (5f450dc5ebc98b8f)](text-plain-2500lps-1800s-f34b59382679.json).
+
+For the cloud VM recovery spot check, a temporary build of the same revision selected only `direct` and set the trial count to 10 in `kill::run`. The child, trial logic and recovery reader were unchanged. The offsets match the first ten direct trials of 0b.2. The new JSON files retain the harness step and mark this review separately.
+
+### Decisions
+
+- **Keep JSON batches for now.** Rust verified every configuration and Python read each file with CRC checks. The current reader decodes the same chunks once per stream. The cloud VM profile cannot separate the cost of JSON from that repeated work.
+- **Retain 1 MiB sample chunks, no compression, 250 ms dirty flushes and 1,000 ms syncs.** The provisional cloud VM matrix gave no basis to select a new default. Zstd produced the smallest files and LZ4 the shortest warm p95. There is no cadence sweep or power-loss evidence to justify a change.
+- **Keep the writer queue at 64 batches and the text queue at 64 blocks.** On the cloud VM, the writer queue peaked at 4 batches in both runs. The text queue peaked at 5 blocks. Neither paced rerun stalled.
+- **Retain the input limits.** The [event reader](../../core/src/record.rs) keeps `MAX_FILE_BYTES` at 64 MiB, `MAX_EVENTS` at 1,000,000 and records at 1 MiB. The [sample reader](../../core/src/samples.rs) keeps 16 GiB per file and 16 MiB per record. Prefix metadata stays capped at 1 MiB. The direct and text files on the cloud VM were 586,947,462 and 40,286,750 bytes respectively. Both fit the streaming sample limits. Neither exercised the in-memory event limits.
+- **Use [recovery row 1](recovery.md).** Stop at the first damaged record, rewrite the CRC-verified prefix with Rust to a new file and verify it with a strict scan. Rust and Python agreed on all 216 matrix cases. No defaults or limit constants need changing.
+
+### Failures and risks
+
+There were no integrity failures. These **cloud VM observations are provisional**.
+
+- The required text rate exceeds the serial budget by 12,222.28 B/s (15.28%). The [field breakdown](profiles/wire-f34b59382679.json) shows the cost of wider decimal fields. The run used simulated bytes.
+- In 0b.2, eight of 30 text kills lost 1,001.6 ms, 501.6 ms above the goal. The [flush trace](profiles/text-flush-964ce7353f13.json) identifies a whole unflushed 626-value batch. A direct-only recheck cannot close that text risk. SIGKILL leaves the OS and page cache running, so power loss remains untested.
+- Warm seek p95 was at least 27.49 ms above target across the matrix. Four serial core queries with decimation were 44.18 ms above it. [Profiling](profiles/query-window-a9731392cbbf.json) puts 78.1% of executable samples in Serde and serde_json. This is separate from chart performance.
+- Flat RSS after warm-up is unproven. Direct rose 696 KiB from 60 s and 960 KiB from halfway. Text finished below its 60 s level but rose 244 KiB from halfway. Earlier [direct](profiles/heap-00ede1c9525e.json) and [text](profiles/heap-text-f34b59382679.json) heap profiles point to MCAP retaining chunk indexes until finish.
+
+### Platform-specific problems
+
+**Laptop · pending.** The cloud VM has no X11 or Wayland display and lacks the WebKitGTK and GTK development packages. There is no Linux WebView result for rendering, IPC or frame rate. Windows (WebView2) and macOS (WKWebView) are deferred.
+
+### Exit evidence
+
+- [x] Both input paths verified counts, times and digests with zero unexplained losses.
+- [x] Linux seek results exist on the cloud VM, provisional.
+- [ ] Linux WebView measurements are pending on the laptop. The 0b exit check stays open.
+- [x] Recovery tests [prefix_preserves_complete_chunks_and_stops_at_damage](../../core/tests/samples.rs) and [rewrite_is_a_new_complete_file_with_provenance](../../bench/src/recovery.rs) passed. Row 1 adds zero recovery days.
+
+### Remaining effort
+
+**Change of 0 focused days.** The 5–10 day recovery contingency applies only to row 3. Keep the other estimates unchanged until laptop evidence justifies a revision.
+
+Actual effort: ______
+
+
 ## 0b.1b — Direct sample capture
 
 **12 December 2026 · [00ede1c9525e](https://github.com/aakrit2005/Tracelab/commit/00ede1c9525ea8cabea8a6cbf8f0f623d6952ca5) · Rust 1.88.0 release**
